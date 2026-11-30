@@ -11,7 +11,8 @@ Does assigning aspirin to acute stroke patients reduce death or dependence at si
 ```
 .
 ├── code/
-│   └── 01_clean_data.R          # Step 1: dedupe, recode, build covariates and control sets
+│   ├── 01_clean_data.R          # Step 1: dedupe, recode, build covariates and control sets
+│   └── 02_regression_adjustment.R # Step 2: DIM, CRA and IRA across control sets
 ├── data/
 │   ├── raw/ist_data.csv         # Original course dataset (do not edit)
 │   └── processed/ist_clean2.csv # Output of code/01_clean_data.R
@@ -20,6 +21,11 @@ Does assigning aspirin to acute stroke patients reduce death or dependence at si
 ├── output/
 │   ├── figures/                 # Generated plots (git-ignored)
 │   └── tables/                  # Generated tables (git-ignored)
+├── presentation/
+│   ├── deck/                    # Slide sources (deck.json, deck.css, slides/*.html)
+│   ├── build.py                 # Stitches the slides into slides.html and slides.pdf
+│   ├── slides.html
+│   └── slides.pdf
 └── reports/
     └── progress_report.md       # Running write-up of methods and results
 ```
@@ -29,10 +35,12 @@ Does assigning aspirin to acute stroke patients reduce death or dependence at si
 Run all scripts from the repository root:
 
 ```sh
-Rscript code/01_clean_data.R
+Rscript code/01_clean_data.R            # data/raw -> data/processed/ist_clean2.csv
+Rscript code/02_regression_adjustment.R # -> output/tables/regression_adjustment.{csv,md}
+python3 presentation/build.py           # -> presentation/slides.{html,pdf} (needs Google Chrome for the PDF)
 ```
 
-This reads `data/raw/ist_data.csv` and writes `data/processed/ist_clean2.csv`. The cleaning step uses base R only. Later steps will use the `DoubleML` package (plus a hand-written DML implementation).
+Step 2 needs the `sandwich` package. The cleaning step uses base R only. Later steps will use the `DoubleML` package (plus a hand-written DML implementation).
 
 ## Key definitions
 
@@ -51,7 +59,7 @@ Identification comes from randomization, and the estimand is the intention-to-tr
 
 - [x] Data cleaning and randomization balance check
 - [x] Difference-in-means baseline (−1.6 pts, SE 0.7, on death or dependence)
-- [ ] Regression adjustment (CRA and IRA) across control sets
+- [x] Regression adjustment (CRA and IRA) across control sets
 - [ ] IPW and DML/AIPW (DoubleML, plus a from-scratch implementation)
 - [ ] Subgroup heterogeneity analysis
 - [ ] Prognosis index (with cross-fitting to avoid endogenous stratification)

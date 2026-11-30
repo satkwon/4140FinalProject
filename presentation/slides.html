@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IST Aspirin: Econ 4140 Presentation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root {
+  --ink: #1A1A1A;
+  --muted: #555555;
+  --paper: #FDFDFC;
+}
+
+section {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Inter', Arial, sans-serif;
+  padding: 112px 128px;
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink);
+  margin: 0;
+}
+
+.reg {
+  margin-top: 56px;
+  width: 100%;
+  font-size: 34px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- title slide ---- */
+.cover { justify-content: center; }
+.cover-kicker { margin: 0; font-size: 26px; color: var(--muted); }
+.cover-title { margin: 24px 0 0 0; width: 1400px; font-size: 80px; font-weight: 600; line-height: 1.1; color: var(--ink); }
+.cover-sub { margin: 24px 0 0 0; font-size: 34px; color: var(--muted); }
+.cover-rule { margin: 56px 0 0 0; width: 160px; border: none; border-top: 2px solid var(--ink); }
+.cover-names { margin: 40px 0 0 0; font-size: 34px; font-weight: 500; color: var(--ink); }
+.cover-date { margin: 8px 0 0 0; font-size: 26px; color: var(--muted); }
+
+.note {
+  margin: 40px 0 0 0;
+  font-size: 26px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+
+@page { size: 1920px 1080px; margin: 0; }
+html, body { margin: 0; padding: 0; }
+section { width: 1920px; height: 1080px; box-sizing: border-box; overflow: hidden;
+          break-after: page; page-break-after: always; }
+section > aside { display: none; }
+table { border-collapse: collapse; }
+th, td { padding: 0.35em 0.6em; }
+table tr:first-child th { border-top: 2px solid currentColor; border-bottom: 1px solid currentColor; }
+table tr:last-child td { border-bottom: 2px solid currentColor; }
+table td:not(:first-child) { text-align: center; }
+
+</style>
+</head>
+<body>
+<section id="cover" class="cover">
+<p class="cover-kicker">Econ 4140 Econometrics Game · Fall 2026</p>
+<h1 class="cover-title">Does aspirin help after acute stroke, and for whom?</h1>
+<p class="cover-sub">Evidence from the International Stroke Trial</p>
+<hr class="cover-rule">
+<p class="cover-names">Nathan Kwon and Jisung Choo</p>
+<p class="cover-date">December 1, 2026</p>
+<aside>Today: our data decisions, identification strategy, and first results on the average effect of aspirin, plus our plan for subgroups and the prognosis index.</aside>
+</section>
+
+<section id="regression">
+<h2 class="title">Adjustment leaves the estimate stable and shrinks the SE</h2>
+
+<table class="reg">
+<tr><th style="width:22%; text-align:left"></th><th style="text-align:center">(1)</th><th style="text-align:center">(2)</th><th style="text-align:center">(3)</th><th style="text-align:center">(4)</th><th style="text-align:center">(5)</th><th style="text-align:center">(6)</th><th style="text-align:center">(7)</th></tr>
+<tr><td>Aspirin</td><td>−1.62</td><td>−1.71</td><td>−1.71</td><td>−1.72</td><td>−1.72</td><td>−1.53</td><td>−1.53</td></tr>
+<tr><td></td><td>(0.71)</td><td>(0.64)</td><td>(0.64)</td><td>(0.64)</td><td>(0.64)</td><td>(0.62)</td><td>(0.62)</td></tr>
+<tr><td>Interactions p</td><td></td><td></td><td>0.26</td><td></td><td>0.61</td><td></td><td>0.07</td></tr>
+<tr><td>Estimator</td><td>DIM</td><td>CRA</td><td>IRA</td><td>CRA</td><td>IRA</td><td>CRA</td><td>IRA</td></tr>
+<tr><td>Controls</td><td>None</td><td>Set 1</td><td>Set 1</td><td>Set 2</td><td>Set 2</td><td>Set 3</td><td>Set 3</td></tr>
+</table>
+
+<p class="note">Outcome: death or dependence at six months, in percentage points; robust (HC2) SEs in parentheses; N = 18,301. Death alone: −1.2 to −1.3 pp across specifications. IRA interacts treatment with demeaned controls (Lin 2013); “Interactions p” is a robust Wald test that all interactions are zero. Set 1: age, sex, BP, atrial fibrillation, consciousness, stroke subtype. Set 2: + delay, symptoms on waking, prior aspirin, CT. Set 3: + neurological deficits, region.</p>
+
+<aside>Read across the columns: the aspirin coefficient barely moves, from −1.62 with no controls to between −1.53 and −1.72 with up to 38 controls. That is what randomization predicts. Every 95% CI for the primary outcome excludes zero.
+
+Why adjust in an RCT? Difference in means is already unbiased. Covariates like age and consciousness explain much of the outcome variation; controlling for them removes noise, so the SE falls by 10 to 13 percent.
+
+CRA (columns 2, 4, 6): Y on D and X. One slope for both arms, so it assumes the same effect for everyone. Freedman (2008): under heterogeneous effects CRA can be less precise than difference in means.
+
+IRA (columns 3, 5, 7), our main estimator: Y on D, demeaned X, and D times demeaned X. Separate slopes per arm; demeaning makes the coefficient on D the average treatment effect. With robust SEs it is asymptotically never less precise than difference in means (Lin 2013).
+
+Interactions p: joint test that the effect does not vary linearly with the covariates. None reject at 5%. CRA and IRA agree because the arms are nearly equal in size (9,148 vs 9,153) and the interactions are small.
+
+Control counts are 10, 15 and 38 regressors: one reference category is dropped for each categorical variable.
+
+If asked about death alone (a harder, objectively measured outcome that is part of the composite): −1.20 (SE 0.61) unadjusted; −1.28, −1.27 and −1.16 (SE 0.55) with Sets 1 to 3, CRA and IRA identical. Interactions p = 0.13, 0.07, 0.11. The unadjusted CI only just excludes zero [−2.40, −0.00].</aside>
+</section>
+
+</body>
+</html>
