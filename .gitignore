@@ -1,0 +1,42 @@
+# --- R ---
+.Rhistory
+.RData
+.Rapp.history
+.Ruserdata
+.Rproj.user/
+*.Rproj
+.httr-oauth
+*_cache/
+/cache/
+rsconnect/
+
+# R Markdown / Quarto build artifacts
+*.knit.md
+*.utf8.md
+*_files/
+/.quarto/
+
+# --- Python / Jupyter (if used) ---
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# --- Generated outputs (regenerate by running the scripts) ---
+output/figures/*
+output/tables/*
+!output/figures/.gitkeep
+!output/tables/.gitkeep
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+~$*
+
+# --- Secrets ---
+.env
+.Renviron

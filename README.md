@@ -1,0 +1,58 @@
+# Econ 4140 Final Project: Econometrics Game (International Stroke Trial)
+
+Does assigning aspirin to acute stroke patients reduce death or dependence at six months, and who benefits most or least? This project uses the International Stroke Trial (IST), a randomized controlled trial of about 20,000 patients, to answer three questions (see [`docs/assignment_prompt_FA26.pdf`](docs/assignment_prompt_FA26.pdf)):
+
+1. **Average effect:** What is the overall causal effect of aspirin on death or dependence at six months?
+2. **Subgroups:** Which observable subgroups (age, sex, atrial fibrillation, stroke subtype, consciousness, region) benefit most or least?
+3. **Prognosis index:** Can a baseline-risk index identify patients who benefit less (or more) from aspirin?
+
+## Repository layout
+
+```
+.
+├── code/
+│   └── 01_clean_data.R          # Step 1: dedupe, recode, build covariates and control sets
+├── data/
+│   ├── raw/ist_data.csv         # Original course dataset (do not edit)
+│   └── processed/ist_clean2.csv # Output of code/01_clean_data.R
+├── docs/
+│   └── assignment_prompt_FA26.pdf
+├── output/
+│   ├── figures/                 # Generated plots (git-ignored)
+│   └── tables/                  # Generated tables (git-ignored)
+└── reports/
+    └── progress_report.md       # Running write-up of methods and results
+```
+
+## How to run
+
+Run all scripts from the repository root:
+
+```sh
+Rscript code/01_clean_data.R
+```
+
+This reads `data/raw/ist_data.csv` and writes `data/processed/ist_clean2.csv`. The cleaning step uses base R only. Later steps will use the `DoubleML` package (plus a hand-written DML implementation).
+
+## Key definitions
+
+| Role | Variable |
+|---|---|
+| Treatment `D` | `RXASP == "Y"` (aspirin assigned) |
+| Primary outcome | Death or dependence at 6 months: `OCCODE ∈ {1, 2}` |
+| Sensitivity outcome | Death only: `OCCODE == 1` |
+| Control set 1 (12 cols) | Age, sex, systolic BP, atrial fibrillation, consciousness, stroke subtype |
+| Control set 2 (18 cols) | Set 1 + delay, symptoms on waking, prior aspirin, CT status |
+| Control set 3 (42 cols) | Set 2 + neurological deficit indicators (`RDEF1–8`, Y/C) + region |
+
+Identification comes from randomization, and the estimand is the intention-to-treat effect. See [`reports/progress_report.md`](reports/progress_report.md) for the full identification strategy and estimation plan.
+
+## Status
+
+- [x] Data cleaning and randomization balance check
+- [x] Difference-in-means baseline (−1.6 pts, SE 0.7, on death or dependence)
+- [ ] Regression adjustment (CRA and IRA) across control sets
+- [ ] IPW and DML/AIPW (DoubleML, plus a from-scratch implementation)
+- [ ] Subgroup heterogeneity analysis
+- [ ] Prognosis index (with cross-fitting to avoid endogenous stratification)
+- [ ] Figures and final report

@@ -1,5 +1,6 @@
-# Step 1b: apply data fixes (base R). Run from the folder containing ist_data.csv
-raw <- read.csv("ist_data.csv", stringsAsFactors = FALSE)
+# Step 1b: apply data fixes (base R). Run from the repository root:
+#   Rscript code/01_clean_data.R
+raw <- read.csv("data/raw/ist_data.csv", stringsAsFactors = FALSE)
 df  <- raw
 
 # 1. drop exact duplicate rows (keep first copy)
@@ -44,7 +45,7 @@ S3 <- c(S2, grep("^RDEF[0-9]_[YC]$", names(df), value = TRUE), grep("^REGION_", 
 subgroups <- c("age_grp", "male", "RATRIAL", "STYPE_grp", "alert", "REGION_grp")
 cat("set sizes:", length(S1), length(S2), length(S3), "\n")
 
-write.csv(df, "ist_clean2.csv", row.names = FALSE)
+write.csv(df, "data/processed/ist_clean2.csv", row.names = FALSE)
 print(table(df$D))
 for (y in c("Y_dead_dep", "Y_dead")) {
   y1 <- df[[y]][df$D == 1]; y0 <- df[[y]][df$D == 0]
