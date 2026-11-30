@@ -1,0 +1,32 @@
+<section id="data">
+<h2 class="title">Variable definitions and cleaning decisions</h2>
+<div class="cols">
+<div class="col">
+<h3 class="sub">Variables</h3>
+<table class="tbl">
+<tr><th style="width:36%; text-align:left">Role</th><th style="text-align:left">Definition</th></tr>
+<tr><td>Treatment D</td><td>Assigned aspirin (RXASP = Y)</td></tr>
+<tr><td>Primary outcome</td><td>Dead or dependent at 6 months (OCCODE 1 or 2)</td></tr>
+<tr><td>Sensitivity outcome</td><td>Dead at 6 months (OCCODE 1)</td></tr>
+<tr><td>Covariates</td><td>20 baseline variables, coded as 42 columns</td></tr>
+</table>
+</div>
+<div class="col">
+<h3 class="sub">Cleaning decisions</h3>
+<ul class="list">
+<li>Dropped 3 exact duplicate rows: 18,304 → 18,301 patients.</li>
+<li>One patient had a visible infarct but “no CT” recorded: recoded to CT done.</li>
+<li>“Can’t assess” on neurological deficits (up to 21%, RDEF5) kept as its own indicator rather than dropped.</li>
+<li>Consciousness, stroke subtype, CT status and region as dummies; age, delay and blood pressure continuous.</li>
+<li>No missing values remain.</li>
+</ul>
+</div>
+</div>
+<aside>The raw file has 22 columns: the outcome code, the treatment, and 20 baseline covariates measured before randomization.
+
+Outcome codes: 1 dead, 2 dependent, 3 not recovered, 4 recovered. The primary outcome combines 1 and 2, as in the prompt. Death alone is a harder, objectively measured check.
+
+“Can’t assess” is common for some deficits (21% for RDEF5, 18% for RDEF6), usually because the patient’s condition prevents assessment. That is informative about severity, so we keep it as a separate category instead of treating it as missing.
+
+All covariates are measured before randomization, so none can be affected by treatment.</aside>
+</section>

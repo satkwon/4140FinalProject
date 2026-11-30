@@ -37,7 +37,9 @@ table { border-collapse: collapse; }
 th, td { padding: 0.35em 0.6em; }
 table tr:first-child th { border-top: 2px solid currentColor; border-bottom: 1px solid currentColor; }
 table tr:last-child td { border-bottom: 2px solid currentColor; }
-table td:not(:first-child) { text-align: center; }
+table th { text-align: left; }
+table.num td:not(:first-child) { text-align: center; }
+ol, ul { margin-top: 0; }
 """
 
 

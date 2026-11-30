@@ -12,7 +12,8 @@ Does assigning aspirin to acute stroke patients reduce death or dependence at si
 .
 ├── code/
 │   ├── 01_clean_data.R          # Step 1: dedupe, recode, build covariates and control sets
-│   └── 02_regression_adjustment.R # Step 2: DIM, CRA and IRA across control sets
+│   ├── 02_regression_adjustment.R # Step 2: DIM, CRA and IRA across control sets
+│   └── 03_balance.R             # Step 3: covariate balance (standardized mean differences)
 ├── data/
 │   ├── raw/ist_data.csv         # Original course dataset (do not edit)
 │   └── processed/ist_clean2.csv # Output of code/01_clean_data.R
@@ -24,6 +25,7 @@ Does assigning aspirin to acute stroke patients reduce death or dependence at si
 ├── presentation/
 │   ├── deck/                    # Slide sources (deck.json, deck.css, slides/*.html)
 │   ├── build.py                 # Stitches the slides into slides.html and slides.pdf
+│   ├── script.md                # Talk track, decision log and Q&A prep
 │   ├── slides.html
 │   └── slides.pdf
 └── reports/
@@ -37,6 +39,7 @@ Run all scripts from the repository root:
 ```sh
 Rscript code/01_clean_data.R            # data/raw -> data/processed/ist_clean2.csv
 Rscript code/02_regression_adjustment.R # -> output/tables/regression_adjustment.{csv,md}
+Rscript code/03_balance.R               # -> output/tables/balance.csv
 python3 presentation/build.py           # -> presentation/slides.{html,pdf} (needs Google Chrome for the PDF)
 ```
 

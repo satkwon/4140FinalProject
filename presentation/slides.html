@@ -45,6 +45,15 @@ section {
 .cover-names { margin: 40px 0 0 0; font-size: 34px; font-weight: 500; color: var(--ink); }
 .cover-date { margin: 8px 0 0 0; font-size: 26px; color: var(--muted); }
 
+/* ---- two-column content slides ---- */
+.cols { display: flex; gap: 96px; margin-top: 56px; }
+.col { flex: 1; display: flex; flex-direction: column; }
+.col-wide { flex: 1.35; }
+.sub { margin: 0 0 16px 0; font-size: 34px; font-weight: 600; color: var(--ink); }
+.list { margin: 0; padding-left: 40px; font-size: 30px; line-height: 1.4; color: var(--ink); }
+.list li { margin-bottom: 20px; }
+.tbl { width: 100%; font-size: 30px; color: var(--ink); font-variant-numeric: tabular-nums; }
+
 .note {
   margin: 40px 0 0 0;
   font-size: 26px;
@@ -62,7 +71,9 @@ table { border-collapse: collapse; }
 th, td { padding: 0.35em 0.6em; }
 table tr:first-child th { border-top: 2px solid currentColor; border-bottom: 1px solid currentColor; }
 table tr:last-child td { border-bottom: 2px solid currentColor; }
-table td:not(:first-child) { text-align: center; }
+table th { text-align: left; }
+table.num td:not(:first-child) { text-align: center; }
+ol, ul { margin-top: 0; }
 
 </style>
 </head>
@@ -77,10 +88,103 @@ table td:not(:first-child) { text-align: center; }
 <aside>Today: our data decisions, identification strategy, and first results on the average effect of aspirin, plus our plan for subgroups and the prognosis index.</aside>
 </section>
 
+<section id="question">
+<h2 class="title">Research questions and data</h2>
+<div class="cols">
+<div class="col">
+<h3 class="sub">Questions</h3>
+<ol class="list">
+<li><b>Average effect:</b> does assigning aspirin lower the risk of death or dependence at six months?</li>
+<li><b>Subgroups:</b> which patients benefit most, and which least?</li>
+<li><b>Prognosis index:</b> do patients with a worse baseline prognosis benefit less?</li>
+</ol>
+</div>
+<div class="col">
+<h3 class="sub">International Stroke Trial</h3>
+<table class="tbl">
+<tr><th style="width:54%; text-align:left">Sample</th><th style="text-align:left"></th></tr>
+<tr><td>Patients after cleaning</td><td>18,301</td></tr>
+<tr><td>Aspirin / control</td><td>9,148 / 9,153</td></tr>
+<tr><td>Hospitals</td><td>400+ in 36 countries</td></tr>
+<tr><td>Randomized</td><td>within 48 hours</td></tr>
+<tr><td>Dead or dependent at 6 months (control arm)</td><td>63.8%</td></tr>
+</table>
+</div>
+</div>
+<aside>Aspirin is widely used after stroke, but it also raises bleeding risk, so its net benefit may differ across patients. Earlier analyses hinted that patients with a poor initial prognosis benefit less, but the subgroup comparisons were inconclusive.
+
+We use the International Stroke Trial, one of the largest randomized trials in acute stroke. The outcome is bad and common: almost two thirds of control patients were dead or dependent at six months, so even a small percentage-point effect matters for many patients.</aside>
+</section>
+
+<section id="data">
+<h2 class="title">Variable definitions and cleaning decisions</h2>
+<div class="cols">
+<div class="col">
+<h3 class="sub">Variables</h3>
+<table class="tbl">
+<tr><th style="width:36%; text-align:left">Role</th><th style="text-align:left">Definition</th></tr>
+<tr><td>Treatment D</td><td>Assigned aspirin (RXASP = Y)</td></tr>
+<tr><td>Primary outcome</td><td>Dead or dependent at 6 months (OCCODE 1 or 2)</td></tr>
+<tr><td>Sensitivity outcome</td><td>Dead at 6 months (OCCODE 1)</td></tr>
+<tr><td>Covariates</td><td>20 baseline variables, coded as 42 columns</td></tr>
+</table>
+</div>
+<div class="col">
+<h3 class="sub">Cleaning decisions</h3>
+<ul class="list">
+<li>Dropped 3 exact duplicate rows: 18,304 → 18,301 patients.</li>
+<li>One patient had a visible infarct but “no CT” recorded: recoded to CT done.</li>
+<li>“Can’t assess” on neurological deficits (up to 21%, RDEF5) kept as its own indicator rather than dropped.</li>
+<li>Consciousness, stroke subtype, CT status and region as dummies; age, delay and blood pressure continuous.</li>
+<li>No missing values remain.</li>
+</ul>
+</div>
+</div>
+<aside>The raw file has 22 columns: the outcome code, the treatment, and 20 baseline covariates measured before randomization.
+
+Outcome codes: 1 dead, 2 dependent, 3 not recovered, 4 recovered. The primary outcome combines 1 and 2, as in the prompt. Death alone is a harder, objectively measured check.
+
+“Can’t assess” is common for some deficits (21% for RDEF5, 18% for RDEF6), usually because the patient’s condition prevents assessment. That is informative about severity, so we keep it as a separate category instead of treating it as missing.
+
+All covariates are measured before randomization, so none can be affected by treatment.</aside>
+</section>
+
+<section id="identification">
+<h2 class="title">Randomization identifies the intention-to-treat effect</h2>
+<div class="cols">
+<div class="col">
+<ul class="list">
+<li><b>Random assignment:</b> (Y(1), Y(0)) ⟂ D, so the control arm is a valid counterfactual. No unconfoundedness assumption beyond the design.</li>
+<li><b>Estimand:</b> the effect of being assigned aspirin. We do not observe whether patients took it, so this is a conservative estimate of the effect of taking it.</li>
+<li><b>Balance:</b> largest |SMD| across all 42 covariate columns is 0.021; none exceed 0.1.</li>
+</ul>
+</div>
+<div class="col col-wide">
+<table class="tbl num">
+<tr><th style="width:46%; text-align:left">Baseline covariate</th><th style="text-align:center">Aspirin</th><th style="text-align:center">Control</th><th style="text-align:center">SMD</th></tr>
+<tr><td>Age (years)</td><td>71.9</td><td>71.8</td><td>0.003</td></tr>
+<tr><td>Male</td><td>52.9%</td><td>53.8%</td><td>−0.018</td></tr>
+<tr><td>Systolic BP (mmHg)</td><td>160.0</td><td>160.4</td><td>−0.014</td></tr>
+<tr><td>Hours since onset</td><td>20.1</td><td>20.0</td><td>0.004</td></tr>
+<tr><td>Atrial fibrillation</td><td>17.6%</td><td>16.8%</td><td>0.021</td></tr>
+<tr><td>Fully alert</td><td>76.7%</td><td>76.6%</td><td>0.003</td></tr>
+<tr><td>CT not yet done</td><td>33.2%</td><td>32.5%</td><td>0.016</td></tr>
+<tr><td>Aspirin in prior 3 days</td><td>21.3%</td><td>21.5%</td><td>−0.006</td></tr>
+</table>
+<p class="note">SMD: difference in means divided by the pooled standard deviation. Full table for all 42 columns in output/tables/balance.csv.</p>
+</div>
+</div>
+<aside>Because aspirin was randomly assigned, assignment is independent of potential outcomes. A simple comparison of the two arms is therefore an unbiased estimate of the average effect of assignment.
+
+The table is the check that randomization worked in this sample. Every standardized difference is tiny; the conventional red flag is 0.1, and our largest, for atrial fibrillation, is 0.021.
+
+Intention-to-treat: we estimate the effect of being assigned aspirin, not of taking it. RASP3 only records aspirin taken before randomization, so compliance after assignment is not in the data. If some assigned patients did not take aspirin, or some controls did, the ITT effect understates the effect of actually taking it. ITT is also the policy-relevant effect of offering aspirin.</aside>
+</section>
+
 <section id="regression">
 <h2 class="title">Adjustment leaves the estimate stable and shrinks the SE</h2>
 
-<table class="reg">
+<table class="reg num">
 <tr><th style="width:22%; text-align:left"></th><th style="text-align:center">(1)</th><th style="text-align:center">(2)</th><th style="text-align:center">(3)</th><th style="text-align:center">(4)</th><th style="text-align:center">(5)</th><th style="text-align:center">(6)</th><th style="text-align:center">(7)</th></tr>
 <tr><td>Aspirin</td><td>−1.62</td><td>−1.71</td><td>−1.71</td><td>−1.72</td><td>−1.72</td><td>−1.53</td><td>−1.53</td></tr>
 <tr><td></td><td>(0.71)</td><td>(0.64)</td><td>(0.64)</td><td>(0.64)</td><td>(0.64)</td><td>(0.62)</td><td>(0.62)</td></tr>
