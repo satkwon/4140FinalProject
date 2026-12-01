@@ -85,12 +85,12 @@ def balance():
 def estimates():
     ra = {r["spec"]: r for r in read("regression_adjustment.csv") if r["outcome"] == "Death or dependence"}
     dml = [r for r in read("ipw_dml.csv") if r["outcome"] == "Death or dependence"]
-    pick = lambda m, i, s, l: next(r for r in dml if r["method"] == m and r["impl"] == i and r["set"] == s and r["learner"] == l)
+    pick = lambda m, s, l: next(r for r in dml if r["method"] == m and r["set"] == s and r["learner"] == l)
     rows = [("Difference in means", ra["Diff. in means"], False), None]
     rows += [(f"CRA, set {k}", ra[f"CRA, Set {k}"], False) for k in (1, 2, 3)] + [None]
     rows += [(f"IRA, set {k}", ra[f"IRA, Set {k}"], k == 3) for k in (1, 2, 3)] + [None]
-    rows += [("IPW, estimated propensity", pick("IPW", "hand", "Set 3", "Logit"), False), None]
-    rows += [(f"DML (AIPW), {l.lower()}", pick("DML-AIPW", "hand", "Set 3", l), l == "Lasso")
+    rows += [("IPW, estimated propensity", pick("IPW", "Set 3", "Logit"), False), None]
+    rows += [(f"DML (AIPW), {l.lower()}", pick("DML-AIPW", "Set 3", l), l == "Lasso")
              for l in ("Logit", "Lasso", "Random forest", "Boosting")]
     f, ax = fig(7.92, 4.10)
     y = 0
