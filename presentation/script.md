@@ -1,6 +1,6 @@
 # Presentation script and Q&A prep
 
-For the deck `presentation/Does Aspirin Help After a Stroke, and for Whom.pptx` (12 slides). Every number here comes from the code in `code/01` to `code/06` and matches the slides.
+For the deck `presentation/Does Aspirin Help After a Stroke, and for Whom.pptx` (13 slides). Every number here comes from the code in `code/01` to `code/06` and matches the slides.
 
 - **Part 1:** talk track, slide by slide, with what to point at and what to do if asked
 - **Part 2:** the 60-second version, for when time runs short or someone asks "so what did you find?"
@@ -15,9 +15,9 @@ For the deck `presentation/Does Aspirin Help After a Stroke, and for Whom.pptx` 
 
 ## Part 1: Talk track
 
-**Split:** Presenter 1 takes slides 1 to 7 (setup and Q1). Presenter 2 takes slides 8 to 12 (Q2, Q3 and the summary). The handover is at the end of slide 7.
+**Split:** Presenter 1 takes slides 1 to 8 (setup and Q1). Presenter 2 takes slides 9 to 13 (Q2, Q3 and the summary). The handover is at the end of slide 8.
 
-**Timing:** about 18 minutes.
+**Timing:** about 19 minutes.
 
 | Slide | Title | Presenter | Time |
 |---|---|---|---|
@@ -27,14 +27,15 @@ For the deck `presentation/Does Aspirin Help After a Stroke, and for Whom.pptx` 
 | 4 | Identification strategy | 1 | 1:45 |
 | 5 | Estimators for the average treatment effect | 1 | 1:45 |
 | 6 | Estimates of the average effect | 1 | 1:30 |
-| 7 | Robustness checks | 1 | 1:45 |
-| 8 | Subgroup effects | 2 | 2:00 |
-| 9 | How we build the prognosis index | 2 | 1:30 |
-| 10 | Naive vs. cross-fit prognosis index | 2 | 1:30 |
-| 11 | Effect of aspirin by prognosis group | 2 | 1:45 |
-| 12 | Summary of findings | 2 | 1:00 |
+| 7 | Checking homogeneity with CRA and IRA | 1 | 1:15 |
+| 8 | Robustness checks | 1 | 1:45 |
+| 9 | Subgroup effects | 2 | 2:00 |
+| 10 | How we build the prognosis index | 2 | 1:30 |
+| 11 | Naive vs. cross-fit prognosis index | 2 | 1:30 |
+| 12 | Effect of aspirin by prognosis group | 2 | 1:45 |
+| 13 | Summary of findings | 2 | 1:00 |
 
-**If you're short on time:** cut slide 9 to one sentence ("we score every patient with a model that was not fit on their own outcome; the next slide shows why") and on slide 5 talk only about IRA and DML. That saves about 2 minutes.
+**If you're short on time:** cut slide 10 to one sentence ("we score every patient with a model that was not fit on their own outcome; the next slide shows why") and on slide 5 talk only about IRA and DML. That saves about 2 minutes.
 
 The talk track below matches the speaker notes in the deck. Say it in your own words; it's there so you know what each slide needs to cover.
 
@@ -116,7 +117,25 @@ The talk track below matches the speaker notes in the deck. Say it in your own w
 
 ---
 
-### Slide 7: Robustness checks (1:45, Presenter 1)
+### Slide 7: Checking homogeneity with CRA and IRA (1:15, Presenter 1)
+
+**Point at:** the two model cards (CRA, then IRA), the third card, then the three results on the right.
+
+> The prompt asks whether our estimate depends on assuming the same effect for everyone. For linear models, CRA and IRA give us a direct way to check this, following Note 2.
+>
+> CRA regresses the outcome on treatment and the covariates with one slope for each covariate in both arms, so it assumes the treatment effect tau is the same for every patient. IRA adds interactions between treatment and the demeaned covariates. Then a patient's effect is tau plus gamma times their covariates, so the effect can vary, and because the covariates are demeaned, tau is still the average effect.
+>
+> If the effect really is the same for everyone, gamma is zero and the two models estimate the same thing. So we do two things. First, we compare the estimates: CRA and IRA are the same to two decimals on all three sets, minus 1.71, minus 1.72 and minus 1.53. Second, we test whether all the interactions are zero. With all 38 interactions the p-value is 0.07, and it is 0.26 and 0.61 with the smaller sets, so there is little evidence that the effect varies linearly with the covariates.
+>
+> This check only covers linear differences, so we use DML, the subgroup analysis and the prognosis index to look for other kinds of heterogeneity.
+
+**If asked why the estimates would differ under heterogeneity:** under unconfoundedness, Note 2 shows the CRA coefficient equals the ATE only if the homogeneous model is true; IRA recovers it under the heterogeneous model. In our trial the propensity score is close to 0.5 for everyone and the arms are almost exactly equal in size, so CRA would stay close to the ATE even with some heterogeneity. That's why the interaction test, not the comparison of estimates, is the direct test of homogeneity.
+
+**Key numbers:** CRA = IRA: −1.71 / −1.72 / −1.53 (SE 0.64 / 0.64 / 0.62). Joint interaction test p = 0.26 / 0.61 / 0.07 for sets 1 / 2 / 3.
+
+---
+
+### Slide 8: Robustness checks (1:45, Presenter 1)
 
 **Point at:** cards A, B and C, then the overlap chart.
 
@@ -128,7 +147,7 @@ The talk track below matches the speaker notes in the deck. Say it in your own w
 
 ---
 
-### Slide 8: Subgroup effects (2:00, Presenter 2)
+### Slide 9: Subgroup effects (2:00, Presenter 2)
 
 **Point at:** the forest plot (left panel, then right), the consciousness rows in blue, then the three numbers at the bottom.
 
@@ -142,7 +161,7 @@ The talk track below matches the speaker notes in the deck. Say it in your own w
 
 ---
 
-### Slide 9: How we build the prognosis index (1:30, Presenter 2)
+### Slide 10: How we build the prognosis index (1:30, Presenter 2)
 
 **Point at:** steps 1 to 4, then the dark box at the bottom.
 
@@ -154,7 +173,7 @@ The talk track below matches the speaker notes in the deck. Say it in your own w
 
 ---
 
-### Slide 10: Naive vs. cross-fit prognosis index (1:30, Presenter 2)
+### Slide 11: Naive vs. cross-fit prognosis index (1:30, Presenter 2)
 
 **Point at:** the grey points, the blue points, then "Prediction accuracy."
 
@@ -168,7 +187,7 @@ The talk track below matches the speaker notes in the deck. Say it in your own w
 
 ---
 
-### Slide 11: Effect of aspirin by prognosis group (1:45, Presenter 2)
+### Slide 12: Effect of aspirin by prognosis group (1:45, Presenter 2)
 
 **Point at:** the five fifths left to right, then the three callouts.
 
@@ -182,7 +201,7 @@ The talk track below matches the speaker notes in the deck. Say it in your own w
 
 ---
 
-### Slide 12: Summary of findings (1:00, Presenter 2)
+### Slide 13: Summary of findings (1:00, Presenter 2)
 
 **Point at:** the three cards, then the caveats line.
 
@@ -331,7 +350,7 @@ With 20 covariates the possible interactions and nonlinearities are too many to 
 ψᵢ = ĝ₁(Xᵢ) − ĝ₀(Xᵢ) + Dᵢ(Yᵢ − ĝ₁(Xᵢ))/m̂(Xᵢ) − (1 − Dᵢ)(Yᵢ − ĝ₀(Xᵢ))/(1 − m̂(Xᵢ)): the outcome models' predicted effect, corrected by the weighted prediction errors (Note 6, Lab 7). The ATE is the mean of ψ, with SE = sd(ψ)/√n. It's consistent if either the outcome models or the propensity model is right.
 
 **What is cross-fitting and why do you need it?**
-Split patients into 5 folds; fit every model on 4 folds, predict the 5th, and rotate. Each patient's predictions come from models that never saw their outcome. Without it, a random forest can partly memorize outcomes, and that overfitting leaks into the effect estimate. Slide 10 shows the same problem in Q3.
+Split patients into 5 folds; fit every model on 4 folds, predict the 5th, and rotate. Each patient's predictions come from models that never saw their outcome. Without it, a random forest can partly memorize outcomes, and that overfitting leaks into the effect estimate. Slide 11 shows the same problem in Q3.
 
 **Why 5 folds, and why repeat the split?**
 5 folds is standard: each model trains on 80% of 18,301 patients. The estimate depends slightly on which patients land in which fold, so we repeat with 5 random splits and take the median; the SE adds the spread across splits (Chernozhukov et al. 2018). Lasso also chooses its penalty by its own 5-fold cross-validation inside each training set; that's separate.
@@ -546,10 +565,10 @@ Untreated risk: alert 56%, drowsy or unconscious 89%. Consciousness for death al
 
 ## Part 7: Presentation-day checklist
 
-- Open the deck on the presenting computer and click through every slide: check for text running outside its box (especially slides 3, 5 and 7) and for font substitution if Inter or Space Grotesk isn't installed.
+- Open the deck on the presenting computer and click through every slide: check for text running outside its box (especially slides 3, 5, 7 and 8) and for font substitution if Inter or Space Grotesk isn't installed.
 - Export a PDF as a backup (File › Export › PDF) and bring it on a USB stick or in email.
-- Rehearse the handover at the end of slide 7.
-- Time a full run. If over the limit, shorten slides 5 and 9 as described at the top of Part 1.
+- Rehearse the handover at the end of slide 8.
+- Time a full run. If over the limit, shorten slides 5 and 10 as described at the top of Part 1.
 - Optional: check the IST minimization factors in the 1997 Lancet methods section.
 
 ---
