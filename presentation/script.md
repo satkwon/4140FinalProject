@@ -22,197 +22,173 @@ For the deck `presentation/Does Aspirin Help After a Stroke, and for Whom.pptx` 
 | Slide | Title | Presenter | Time |
 |---|---|---|---|
 | 1 | Does aspirin help after a stroke, and for whom? | 1 | 0:30 |
-| 2 | Three questions, one randomized trial | 1 | 1:15 |
-| 3 | Variable definitions and three cleaning decisions | 1 | 1:30 |
-| 4 | Randomization does the identifying | 1 | 1:45 |
-| 5 | Five estimators, one target: the average effect | 1 | 1:45 |
-| 6 | Aspirin lowers death or dependency by about 1.5 to 1.9 points | 1 | 1:30 |
-| 7 | The answer doesn't depend on our choices | 1 | 1:45 |
-| 8 | No subgroup stands out after correction | 2 | 2:00 |
-| 9 | Building a prognosis index without fooling ourselves | 2 | 1:30 |
-| 10 | Scored naively, the index tells the opposite story | 2 | 1:30 |
-| 11 | Best-prognosis patients benefit; the worst gain nothing | 2 | 1:45 |
-| 12 | Aspirin helps modestly, and mostly patients with a good prognosis | 2 | 1:00 |
+| 2 | Research questions and data | 1 | 1:15 |
+| 3 | Variables and data cleaning | 1 | 1:30 |
+| 4 | Identification strategy | 1 | 1:45 |
+| 5 | Estimators for the average treatment effect | 1 | 1:45 |
+| 6 | Estimates of the average effect | 1 | 1:30 |
+| 7 | Robustness checks | 1 | 1:45 |
+| 8 | Subgroup effects | 2 | 2:00 |
+| 9 | How we build the prognosis index | 2 | 1:30 |
+| 10 | Naive vs. cross-fit prognosis index | 2 | 1:30 |
+| 11 | Effect of aspirin by prognosis group | 2 | 1:45 |
+| 12 | Summary of findings | 2 | 1:00 |
 
-**If you're short on time:** shorten slide 9 to one sentence ("we score every patient with a model that never saw their outcome; the next slide shows why that matters") and slide 5 to the two highlighted cards (IRA and DML). That saves about 2 minutes.
+**If you're short on time:** cut slide 9 to one sentence ("we score every patient with a model that was not fit on their own outcome; the next slide shows why") and on slide 5 talk only about IRA and DML. That saves about 2 minutes.
 
----
-
-### Slide 1: Title (0:30, Presenter 1)
-
-> Hi everyone, we're Nathan Kwon and Jisung Choo. Our project uses the International Stroke Trial to answer three questions. Does aspirin, given right after a stroke, reduce the chance of being dead or dependent six months later? Which patients benefit most or least? And can a single prognosis score tell clinicians who benefits less? We'll walk through how the trial identifies the effect, the estimators we used, and then the three answers.
+The talk track below matches the speaker notes in the deck. Say it in your own words; it's there so you know what each slide needs to cover.
 
 ---
 
-### Slide 2: Three questions, one randomized trial (1:15, Presenter 1)
+### Slide 1: Does aspirin help after a stroke, and for whom? (0:30, Presenter 1)
 
-**Point at:** the three question cards on the left, then the three big numbers on the right.
-
-> Aspirin is standard after a stroke, but it also raises the risk of serious bleeding, so its net benefit could differ across patients. Earlier analyses hinted that patients with a poor initial prognosis benefit less, but their subgroup comparisons were inconclusive. That gives us three questions: the overall effect, who benefits most or least, and whether a prognosis index can find who benefits less.
->
-> Our data are 18,301 patients from the International Stroke Trial: 9,148 assigned aspirin and 9,153 not. The outcome is common and serious: 63 percent of patients were dead or dependent at six months. So even a one or two point reduction matters for a lot of people. We have 20 baseline covariates, all measured before randomization.
-
-**Note on "38 columns":** the slide says the 20 covariates become 38 columns as dummies. Strictly, that's 42 columns with every category, and 38 regressors once one baseline level is dropped per categorical variable. Slide 4's chart shows all 42. If asked, say exactly that.
+> Hi, we are Nathan Kwon and Jisung Choo. We used the International Stroke Trial to look at three questions: whether aspirin given right after a stroke lowers the chance of being dead or dependent on others six months later, which patients benefit more or less, and whether a prognosis score can identify the patients who benefit less. We will go through the data and identification first, then the results for each question.
 
 ---
 
-### Slide 3: Variable definitions and three cleaning decisions (1:30, Presenter 1)
+### Slide 2: Research questions and data (1:15, Presenter 1)
 
-**Point at:** the three cards on the left (decisions), then the right column (definitions).
+**Point at:** the three question cards on the left, then the three numbers on the right.
 
-> Before estimating anything we fixed the definitions and made three cleaning decisions.
+> Aspirin is a standard treatment after stroke, but it also raises the risk of bleeding, so the net benefit could differ across patients. Earlier work suggested that patients with a poor prognosis benefit less, but the subgroup results were not conclusive. Our three questions are the overall effect, which subgroups benefit more or less, and whether a prognosis index can find the patients who benefit less.
 >
-> On the right: treatment is RXASP, assignment to aspirin, so we estimate the effect of being assigned aspirin. The outcome is OCCODE 1 or 2, dead or dependent at six months; death alone is our sensitivity check. And the covariates become 38 regressors.
+> The data have 18,301 patients after cleaning: 9,148 assigned aspirin and 9,153 not. The outcome is common: 63 percent of patients were dead or dependent at six months. There are 20 baseline covariates, all measured before randomization, which become 42 columns once the categorical variables are turned into dummies.
+
+---
+
+### Slide 3: Variables and data cleaning (1:30, Presenter 1)
+
+**Point at:** the right column (definitions), then the three cards on the left (cleaning decisions).
+
+> The treatment is RXASP, assignment to aspirin, so we estimate the effect of being assigned aspirin. The outcome is OCCODE 1 or 2, dead or dependent at six months, and we use death alone as a sensitivity check.
 >
-> On the left, the decisions. First, three rows were identical on all 22 variables, including continuous ones like age and blood pressure, and all three were in the control arm. We treat them as data-entry duplicates and drop them. The estimate moves by a thousandth of a point. Second, one patient had an infarct visible on CT but was recorded as having no CT, which is impossible, so we trust the scan and recode CT to done. Third, the neurological deficit variables have a "can't assess" category that is common, 21 percent for one of them. Patients usually can't be assessed because they're too ill, so that's information about severity. We keep it as its own indicator instead of treating it as missing. After cleaning, no values are missing.
+> We made three cleaning decisions. First, three rows were identical on all 22 variables and all were in the control arm, so we dropped them as duplicates. This changes the estimate by 0.001 points. Second, one patient had an infarct visible on CT but was coded as not having a CT, so we recoded CT to done. Third, the neurological deficit variables have a "can't assess" category that is fairly common, 21 percent for RDEF5. These patients usually can't be assessed because they are very ill, so we kept it as its own category instead of treating it as missing. Categorical variables become dummies with one baseline level dropped, which leaves 38 regressors. There are no missing values.
 
 **Key numbers:** 18,304 → 18,301 rows. Duplicate impact: −1.617 → −1.616 pp. "Can't assess": 21% (RDEF5), 18% (RDEF6), 8% (RDEF7).
 
 ---
 
-### Slide 4: Randomization does the identifying (1:45, Presenter 1)
+### Slide 4: Identification strategy (1:45, Presenter 1)
 
-**Point at:** the dot plot, then the three items on the right in order.
+**Point at:** the dot plot, then the three items on the right.
 
-> Identification comes from randomization. Aspirin was assigned at random, so it's unrelated to patients' potential outcomes, and the control group shows what would have happened to the aspirin group without aspirin.
+> Our identification comes from the randomization. Because aspirin was randomly assigned, it is independent of the potential outcomes, so the control group is a valid comparison for the aspirin group.
 >
-> One caveat, top right: our data don't record how the randomization was done. The trial allocated patients by computer using minimization, which tilts each new assignment toward balancing the arms on prognostic factors. So we don't treat the probability of assignment as a known 50 percent. We assume assignment is as good as random given the baseline covariates, we adjust for those covariates, and we estimate the propensity score.
+> One detail: the IST assigned patients by computer using minimization, which balances the arms on prognostic factors, and our data don't record that algorithm. So we don't assume the propensity score is exactly 0.5. We assume assignment is random given the baseline covariates, we adjust for the covariates, and we estimate the propensity score.
 >
-> The data support near-random assignment. Each dot is one of 42 covariate columns, plotted by its standardized difference between the arms. All of them are within 0.021 of zero, far inside the usual 0.1 rule of thumb, and a joint test of whether the covariates predict assignment gives p = 0.999.
+> The balance check supports this. Each dot is one of the 42 covariate columns. The largest standardized difference is 0.021, well below the usual 0.1 cutoff, and a joint test of whether the covariates predict treatment gives p = 0.999.
 >
-> Finally, our estimand is the intention-to-treat effect: the effect of being assigned aspirin. We don't observe whether patients actually took it, so the effect of taking it is probably somewhat larger. The ITT effect is the one that matches a clinician's decision to offer aspirin.
-
-**Wording note:** the slide says the IST "may have used minimization." A Cochrane review's risk-of-bias table confirms the IST used computer allocation with a minimization algorithm, so you can say it did. The specific factors it balanced on are in the 1997 Lancet methods section; check them before naming any.
+> Our estimand is the intention-to-treat effect, the effect of being assigned aspirin. We don't observe whether patients actually took it.
 
 **Key numbers:** max |SMD| 0.021 (atrial fibrillation). Joint balance test: likelihood-ratio χ² = 16.3 on 38 df, p = 0.999.
 
 ---
 
-### Slide 5: Five estimators, one target (1:45, Presenter 1)
+### Slide 5: Estimators for the average treatment effect (1:45, Presenter 1)
 
-**Point at:** the five cards left to right. The two dark cards are our main estimators.
+**Point at:** the five cards left to right. The two dark cards are the main estimators.
 
-> We estimate the same target, the average treatment effect, five ways.
+> We estimate the average treatment effect five ways. The difference in means is the benchmark. It is unbiased because of randomization, but it is noisy.
 >
-> The difference in means is our benchmark: unbiased under randomization, but noisy.
+> Our main linear estimator is interactive regression adjustment from Lab 2. It regresses the outcome on treatment, the demeaned covariates and their interactions with treatment, and it is asymptotically at least as precise as the difference in means.
 >
-> Our main linear estimator is interactive regression adjustment, from Lab 2. We regress the outcome on treatment, the demeaned covariates, and their interactions with treatment. Demeaning makes the treatment coefficient the average effect, and with robust standard errors it is asymptotically never less precise than the difference in means, even if effects vary across patients.
+> IPW weights by an estimated propensity score.
 >
-> IPW weights each patient by the inverse of an estimated propensity score.
+> Our main machine learning estimator is DML with the doubly robust AIPW score from Lab 7, estimated with the DoubleML package. We fit the outcome and propensity models with logit, lasso, random forest and boosting, using 5-fold cross-fitting so overfitting doesn't bias the estimate.
 >
-> Our main machine-learning estimator is double machine learning with the doubly robust AIPW score from Lab 7. With 20 covariates there are too many interactions and functional forms to specify by hand, so we let four learners, logit, lasso, random forest and boosting, estimate the outcome and propensity models. We use 5-fold cross-fitting, so no patient is predicted by a model that saw their own outcome. We wrote this estimator ourselves rather than using the DoubleML package, and checked that it matches the package.
->
-> Finally, classic regression adjustment drops the interactions, which assumes one effect for everyone. Comparing it with IRA is our check on homogeneous versus heterogeneous effects.
->
-> Across the bottom: we run everything with control sets we fixed in advance, from none up to all 38 columns.
+> Classic regression adjustment leaves out the interactions, which assumes the effect is the same for everyone, so comparing CRA and IRA is our check on homogeneous versus heterogeneous effects. We use three control sets that we fixed before looking at results.
 
-**Key numbers:** 5 folds; median over 5 random splits; DML matches DoubleML to within 0.05 pp.
+**Key numbers:** 5 folds; median over 5 random splits; DoubleML interactive regression model (IRM) with the ATE score.
 
 ---
 
-### Slide 6: Aspirin lowers death or dependency by about 1.5 to 1.9 points (1:30, Presenter 1)
+### Slide 6: Estimates of the average effect (1:30, Presenter 1)
 
-**Point at:** the chart top to bottom, then the two highlighted rows (blue), then the callouts on the right.
+**Point at:** the chart top to bottom, then the two blue rows, then the callouts on the right.
 
-> Here is every estimate on one chart. Each row is an estimator, the dot is the estimate in percentage points, and the line is its 95 percent confidence interval. All twelve agree: aspirin lowers the probability of being dead or dependent at six months by about 1.5 to 1.7 points here, and every interval excludes zero. Across all control sets and learners the range is 1.5 to 1.9.
+> This chart shows every estimate. Each row is an estimator, the dot is the estimate in percentage points, and the line is the 95 percent confidence interval. All of them are between about minus 1.5 and minus 1.7, and every interval excludes zero. Across all control sets and learners the range is 1.5 to 1.9 points.
 >
-> Our main linear estimate, IRA with all covariates, is minus 1.53 points, standard error 0.62. Our main machine-learning estimate, DML with lasso, is minus 1.59. That's roughly one patient in sixty spared death or dependency: a 2 to 3 percent relative reduction, small per patient, but the outcome is common and aspirin is cheap.
+> Our main linear estimate, IRA with all covariates, is minus 1.53 with a standard error of 0.62. Our main machine learning estimate, DML with lasso, is minus 1.56 with a standard error of 0.62. That means treating roughly 60 patients prevents one death or dependency, a relative reduction of about 2 to 3 percent.
 >
-> For death alone, the effect is about minus 1.2 points with regression adjustment, but with all covariates the DML intervals for death alone reach zero, so the composite outcome is the more robust finding.
+> For death alone the estimates are smaller, about minus 1.0 to minus 1.4, and with all covariates the DML intervals include zero, so the main outcome is the more robust result.
 
-**If asked why lasso is the main ML estimate:** it ties logit for the best out-of-fold prediction of the outcome (Brier 0.1740), and its estimated propensity scores are stable, all close to 0.5. Random forest gives −1.72 and boosting −1.60; the choice doesn't matter.
+**If asked why lasso is the main ML estimate:** it has the best out-of-fold prediction of the outcome (Brier score 0.1740, tied with logit), and its estimated propensity scores are stable, all close to 0.5. Random forest gives −1.72 and boosting −1.60, so the choice doesn't change the answer.
 
 ---
 
-### Slide 7: The answer doesn't depend on our choices (1:45, Presenter 1)
+### Slide 7: Robustness checks (1:45, Presenter 1)
 
-**Point at:** the three cards (A, B, C), then the overlap chart.
+**Point at:** cards A, B and C, then the overlap chart.
 
-> The prompt asks how robust the estimate is in three ways.
+> The prompt asks about robustness in three ways. For control sets, going from no controls to all 38 columns, the estimate stays between minus 1.53 and minus 1.72, and the standard error falls from 0.71 to 0.62. For machine learning methods, the four learners across all three control sets give minus 1.56 to minus 1.89. For homogeneous versus heterogeneous effects, CRA and IRA are the same to two decimals, and the joint test that all 38 interactions are zero gives p = 0.07, so there is little evidence that the effect varies linearly with the covariates.
 >
-> (A) Controls: going from no controls to all 38 columns, the estimate stays between minus 1.53 and minus 1.72, while the standard error drops from 0.71 to 0.62. Covariates buy precision, not a different answer, which is what randomization predicts.
+> The bottom left shows the estimated propensity scores, aspirin patients above the axis and controls below. The logit scores range from 0.33 to 0.65 and look the same in both arms, so there are no extreme weights. IPW gives minus 1.53.
 >
-> (B) Machine-learning methods: four learners on all three control sets give minus 1.59 to minus 1.86.
->
-> (C) Assuming one effect for everyone versus letting it vary: classic and interactive regression adjustment are identical to two decimals. In a randomized trial both target the average effect, so that's expected. The joint test that all 38 interactions are zero gives p = 0.07: at most weak evidence that the effect varies linearly with the covariates.
->
-> Finally, overlap, bottom left. Because the assignment mechanism isn't documented, we estimate the propensity score instead of assuming it. Aspirin patients are above the axis and controls below. The cross-fitted scores run from 0.38 to 0.64, never near 0 or 1, and they look the same in both arms. So no patient gets an extreme weight, and IPW gives minus 1.53.
->
-> [Presenter 2] will now take the heterogeneity questions.
+> [Presenter 2] will now cover the heterogeneity questions.
 
 ---
 
-### Slide 8: No subgroup stands out after correction (2:00, Presenter 2)
+### Slide 8: Subgroup effects (2:00, Presenter 2)
 
-**Point at:** the forest plot (left panel, then right panel), then the consciousness row in blue, then the three numbers along the bottom.
+**Point at:** the forest plot (left panel, then right), the consciousness rows in blue, then the three numbers at the bottom.
 
-> Our second question is who benefits most and least. We fixed six subgroup variables before looking at results: age, sex, atrial fibrillation, stroke subtype, consciousness, and region, pooling the small regions outside Europe and Oceania.
+> For Q2 we chose six subgroup variables before looking at the results: age, sex, atrial fibrillation, stroke subtype, consciousness and region. To get each subgroup's effect we use the AIPW scores from the DML step. Each patient's score is a noisy estimate of that patient's treatment effect, so the average score within a subgroup estimates the subgroup's effect. The dashed line is the overall effect, minus 1.57.
 >
-> Here's how we estimate each subgroup's effect. In the DML step, every patient gets a cross-fitted AIPW score, which is a noisy estimate of that patient's own treatment effect. Its average over everyone is the overall effect. Its average within a subgroup is that subgroup's effect. Each square is one subgroup with its 95 percent interval, and the dashed line is the overall effect, minus 1.59.
+> Instead of looking at which subgroups are individually significant, we test for each variable whether all its subgroup effects are equal, and we use a Holm correction because we test six variables.
 >
-> We don't compare which subgroups happen to be significant: one significant subgroup next to an insignificant one is not evidence that their effects differ. Instead, for each variable we test whether all its subgroup effects are equal, shown on the right of each panel, and because we test six variables, we correct with Holm.
->
-> One variable stands out: consciousness. Fully alert patients gain about 2.2 points; drowsy or unconscious patients gain nothing. Unadjusted, p = 0.04, and it's 0.02 to 0.04 with every learner. But after correcting for six tests, p = 0.25. So we report no reliable subgroup difference, and treat consciousness as a hypothesis.
->
-> It's an interesting one, though. Drowsy and unconscious patients have the worst prognosis: 89 percent are dead or dependent without aspirin. That's the earlier hint that poor-prognosis patients benefit less, and it's why our third question combines all the covariates into one prognosis score instead of testing one variable at a time.
+> The only variable close to significant is consciousness. Fully alert patients gain about 2.1 points and drowsy or unconscious patients gain about nothing, with p = 0.045 (0.026 to 0.045 across the four learners). After the Holm correction p = 0.27, so we don't treat it as a finding. Drowsy and unconscious patients also have the worst prognosis, 89 percent dead or dependent without aspirin, which leads into Q3.
 
-**Key numbers:** alert −2.15 (CI −3.63 to −0.67); drowsy or unconscious +0.25 (−1.53 to +2.02). Equality p, unadjusted: age 0.25, sex 0.20, AF 0.99, subtype 0.90, consciousness 0.04, region 0.33.
+**Key numbers:** alert −2.12 (CI −3.60 to −0.64); drowsy or unconscious +0.24 (−1.53 to +2.01). Equality p, unadjusted: age 0.23, sex 0.20, AF 0.97, subtype 0.90, consciousness 0.045, region 0.33.
 
 ---
 
-### Slide 9: Building a prognosis index without fooling ourselves (1:30, Presenter 2)
+### Slide 9: How we build the prognosis index (1:30, Presenter 2)
 
-**Point at:** steps 1 to 4 left to right, then the dark box at the bottom.
+**Point at:** steps 1 to 4, then the dark box at the bottom.
 
-> For Q3 we build a prognosis index: each patient's predicted risk of being dead or dependent without aspirin.
+> For Q3 we build a prognosis index, which is each patient's predicted risk of being dead or dependent without aspirin. First, we fit a logit of the outcome on all covariates using only control patients.
 >
-> Step 1: we fit a logit of the outcome on all covariates using the control patients only, so the index measures prognosis without treatment.
+> Second, we score patients out of fold. If we fit the model on the controls and then scored the same controls, each control's score would partly reflect its own outcome. Controls with bad outcomes would be put in the high-risk groups and controls with good outcomes in the low-risk groups, but treated patients would not be affected. This is called endogenous stratification, and it creates differences in the treatment effect that aren't real. So we split the data into five folds and score each fold with a model fit on the controls in the other folds, and we repeat this over 20 random splits.
 >
-> Step 2 is the careful part the prompt warns about. If we fit the model on the controls and then score those same controls, each control's predicted risk is partly fit to its own outcome. Controls who happened to do badly get pushed into the high-risk groups and lucky ones into the low-risk groups, while treated patients get no such push. That's endogenous stratification, and it manufactures fake differences in the treatment effect. So we split patients into five folds and score each fold with a model fit on the other folds' controls, the same cross-fitting idea as in DML, and we repeat over 20 random splits.
->
-> Step 3: we sort patients into five equal groups by predicted risk. Step 4: we compare aspirin and control within each group, and test for a trend.
+> Third, we sort patients into fifths by predicted risk. Fourth, we compare aspirin and control patients within each fifth and test for a trend.
 
 ---
 
-### Slide 10: Scored naively, the index tells the opposite story (1:30, Presenter 2)
+### Slide 10: Naive vs. cross-fit prognosis index (1:30, Presenter 2)
 
-**Point at:** the grey points, then the blue points, then "The giveaway."
+**Point at:** the grey points, the blue points, then "Prediction accuracy."
 
-> Here's why the procedure matters. We built the same index with a random forest, which overfits easily. The grey points score the controls with the same model they were used to fit. They say the best-prognosis patients are harmed by aspirin, by 17 points, and the riskier patients benefit by as much as 12 points.
+> This slide shows why the out-of-fold scoring matters. We built the same index with a random forest, which overfits easily. The grey points score the controls with the model that was fit on them. That version says the best-prognosis patients are harmed by aspirin by about 17 points and the higher-risk patients benefit by up to 12 points.
 >
-> The blue points use cross-fitting, and the pattern reverses: the best-prognosis fifth benefits most, by about 5 points, and the worst fifth not at all.
+> The blue points use cross-fitting, and the result is the opposite: the best-prognosis fifth benefits by about 5 points and the worst fifth doesn't benefit.
 >
-> The giveaway is prediction accuracy. The naive model predicts controls far better than treated patients, an AUC of 0.93 versus 0.80, because it has memorized the controls' outcomes. With cross-fitting the two match, 0.79 and 0.80. So the naive answer is an artifact of the procedure, not a finding.
+> The prediction accuracy shows the problem. The naive model predicts the controls much better than the treated patients, with an AUC of 0.93 versus 0.80, because it has fit the controls' outcomes. With cross-fitting the AUCs are 0.79 and 0.80. So the naive result comes from the procedure, not the data.
 
-**If asked why the logit doesn't show this as dramatically:** a logit has only 39 parameters fit on 9,153 controls, so it barely memorizes anything (naive AUC 0.80 vs 0.80). The bias is there but small: the naive logit trend is 0.46 pp per 10 pp instead of 0.60. Flexible learners make the problem severe, which is why the procedure has to be right before the result is believable.
+**If asked why the logit doesn't show this as strongly:** a logit has only 39 parameters fit on 9,153 controls, so it barely overfits (naive AUC 0.80 vs 0.80). The bias is there but small: the naive logit trend is 0.46 pp per 10 pp instead of 0.60. Flexible learners make the problem much worse.
 
 ---
 
-### Slide 11: Best-prognosis patients benefit; the worst gain nothing (1:45, Presenter 2)
+### Slide 11: Effect of aspirin by prognosis group (1:45, Presenter 2)
 
 **Point at:** the five fifths left to right, then the three callouts.
 
-> With the correct procedure, the logit index gives a clear answer. Patients in the best-prognosis fifth, whose untreated risk is about 30 percent, have their risk cut by 5.5 points. Patients in the worst fifth, with 93 percent untreated risk, gain nothing: plus 0.6, with an interval around zero.
+> With cross-fitting, the logit index gives a clear pattern. In the best-prognosis fifth, where the untreated risk is about 30 percent, aspirin lowers the risk by 5.5 percentage points. In the worst fifth, where the untreated risk is 93 percent, the effect is plus 0.6 with a confidence interval around zero.
 >
-> The trend test, bottom right: the benefit shrinks by about 0.6 points for every 10 points of untreated risk, p = 0.009. The gap between the best and worst fifths is 5.9 points, p below 0.001. The random forest index gives the same pattern, p = 0.007.
+> The trend test shows that the benefit shrinks by about 0.6 points for every 10 points of untreated risk, with p = 0.009, and the difference between the best and worst fifths is 5.9 points with p below 0.001. The random forest index gives the same pattern, p = 0.007.
 >
-> Is this just a ceiling effect, where the worst fifth has no room to improve? No: on the relative scale, the best fifth's risk ratio is 0.82, while the worst fifth's is 1.01, with an interval from 0.99 to 1.02 that excludes the overall risk ratio of 0.97. So yes: patients with a poor initial prognosis benefit less, on both scales.
+> This is not only a ceiling effect, because it also shows up in relative terms. The best fifth has a risk ratio of 0.82, and the worst fifth has a risk ratio of 1.01 with a confidence interval of 0.99 to 1.02, which does not include the overall risk ratio of 0.97. So patients with a worse prognosis benefit less.
 
 **Key numbers by fifth (cross-fit logit):** untreated risk 30 / 47 / 66 / 83 / 93%; effect −5.47 / −0.56 / −0.65 / −2.01 / +0.56 pp; risk ratio 0.82 / 0.99 / 0.99 / 0.98 / 1.01.
 
 ---
 
-### Slide 12: What we found (1:00, Presenter 2)
+### Slide 12: Summary of findings (1:00, Presenter 2)
 
 **Point at:** the three cards, then the caveats line.
 
-> To sum up. Q1: aspirin lowers the chance of being dead or dependent at six months by about 1.5 to 1.9 percentage points, and that holds across control sets, machine-learning methods, and whether we assume one effect for everyone.
+> To summarize. For Q1, aspirin lowers the chance of being dead or dependent at six months by about 1.5 to 1.9 percentage points, and this holds across control sets, machine learning methods, and whether we assume the same effect for everyone. For Q2, no subgroup difference survives the multiple-testing correction. The difference between alert and drowsy patients is only suggestive. For Q3, the cross-fit prognosis index shows that the benefit is concentrated in patients with a good prognosis, about 5.5 points in the best fifth and nothing in the worst.
 >
-> Q2: no subgroup difference survives correcting for multiple tests. The gap between alert and drowsy patients is suggestive at best.
->
-> Q3: a prognosis index built with cross-fitting shows the benefit is concentrated among patients with a good prognosis: about 5.5 points in the best fifth and nothing in the worst. That pattern only appears clearly when the index is built correctly.
->
-> Two caveats: these are effects of being assigned aspirin, and the index tells us who benefits, not why. Thank you; we're happy to take questions.
+> Two caveats: these are effects of being assigned aspirin, and the index shows who benefits but not why. Thank you, we are happy to take questions.
 
 ---
 
@@ -222,7 +198,7 @@ For the deck `presentation/Does Aspirin Help After a Stroke, and for Whom.pptx` 
 
 **One sentence per question:**
 - **Q1:** −1.5 to −1.9 pp, robust to controls, ML methods and effect model.
-- **Q2:** nothing survives multiple-testing correction; consciousness is suggestive (p = 0.04, Holm 0.25).
+- **Q2:** nothing survives multiple-testing correction; consciousness is suggestive (p = 0.045, Holm 0.27).
 - **Q3:** benefit falls with untreated risk (trend p = 0.009): −5.5 pp in the best fifth, +0.6 in the worst.
 
 ---
@@ -244,15 +220,15 @@ For the deck `presentation/Does Aspirin Help After a Stroke, and for Whom.pptx` 
 | Propensity score | Estimated (logit; four learners in DML) | Assignment mechanism not documented | Plug in 0.5 | Estimates all near 0.5; IPW −1.53 |
 | Main linear estimator | IRA (Lab 2) | Asymptotically never less precise than DIM; valid with heterogeneous effects | CRA; DIM | CRA = IRA here |
 | Homogeneity check | CRA vs IRA | Course's homogeneous vs heterogeneous model (Note 2) | PLR vs AIPW | Identical to two decimals |
-| Main ML estimator | DML with the AIPW score, written by hand | Doubly robust; prompt's bonus for not using DoubleML | DoubleML package | Matches the package within 0.05 pp |
-| Learners | Logit, lasso, random forest, boosting; fixed settings | Range from linear to very flexible; prompt asks about robustness to ML method | Tuned learners | −1.59 to −1.86 |
+| Main ML estimator | DML with the AIPW score, using the DoubleML package (interactive regression model) | Doubly robust; standard implementation of cross-fitting and the median rule | Writing the estimator ourselves | — |
+| Learners | Logit, lasso, random forest, boosting; fixed settings | Range from linear to very flexible; prompt asks about robustness to ML method | Tuned learners | −1.56 to −1.89 |
 | Cross-fitting | 5 folds, median over 5 random splits | Prevents overfitting bias; splits reduce randomness | 1 split; more folds | Split-to-split spread ~0.05 pp |
 | Outcome model | Linear probability / risk difference | Clinically interpretable; consistent under randomization | Logit odds ratios | Keeps one clear estimand |
 | Standard errors | HC2 robust | Equals the Neyman variance for DIM | HC1, HC3 | Tiny differences at n = 18,301 |
 | Clustering | None | Patient-level randomization; no hospital ID in data | Cluster by hospital | Not needed for this design |
 | Subgroups | 6 variables fixed in advance; mean AIPW score per subgroup | Pre-specification avoids searching; AIPW scores are already adjusted | IRA within each subgroup | Same conclusion |
-| Subgroup inference | Equality test per variable + Holm for 6 tests | Tests differences, not individual significance | Report each subgroup's p | Consciousness: 0.04 → 0.25 |
-| Main subgroup learner | Lasso, Set 3 | Ties for best outcome fit; stable propensity scores; Set 3 contains every subgroup variable | Other learners | Consciousness p 0.02 to 0.04 with all four |
+| Subgroup inference | Equality test per variable + Holm for 6 tests | Tests differences, not individual significance | Report each subgroup's p | Consciousness: 0.045 → 0.27 |
+| Main subgroup learner | Lasso, Set 3 | Ties for best outcome fit; stable propensity scores; Set 3 contains every subgroup variable | Other learners | Consciousness p 0.026 to 0.045 with all four |
 | Prognosis model | Logit on controls only, all 38 regressors | Predicts untreated risk Y(0); transparent | Fit on everyone (mixes in the effect) | Random forest index agrees |
 | Prognosis scoring | Out-of-fold (5 folds), 20 random splits, median | Avoids endogenous stratification | Naive in-sample scoring | Naive random forest reverses the answer |
 | Prognosis groups | Fifths of predicted risk | Fixed in advance; ~3,660 patients each | Tertiles, deciles, continuous | Trend test uses the continuous score |
@@ -282,7 +258,7 @@ Those patients are alive and independent, though not fully recovered. We follow 
 **The trial enrolled 19,435 patients; you have 18,301. Is that a selection problem?**
 We were given an extract, so some patients aren't in our data, possibly those without six-month follow-up. If that depended on treatment it could bias the estimate. What we can check is balance in the sample we have, and it's excellent (max SMD 0.021, joint test p = 0.999), which is consistent with the missing patients being unrelated to treatment. It doesn't prove it, so we list it as a limitation.
 
-**Why does slide 2 say 38 columns but slide 4 says 42?**
+**Why 42 columns on slides 2 and 4 but 38 regressors on slide 3?**
 42 is every category as its own column; 38 is the regressors after dropping one baseline level for each categorical variable (consciousness, stroke subtype, CT status, region), which the regressions need to avoid collinearity.
 
 ### Identification
@@ -360,8 +336,8 @@ Split patients into 5 folds; fit every model on 4 folds, predict the 5th, and ro
 **Why 5 folds, and why repeat the split?**
 5 folds is standard: each model trains on 80% of 18,301 patients. The estimate depends slightly on which patients land in which fold, so we repeat with 5 random splits and take the median; the SE adds the spread across splits (Chernozhukov et al. 2018). Lasso also chooses its penalty by its own 5-fold cross-validation inside each training set; that's separate.
 
-**How do you know your hand-written DML is right?**
-We ran the same model through DoubleML's interactive regression model, whose ATE score is the same AIPW score. They agree to within 0.05 points everywhere; the gaps come from DoubleML drawing its own random folds.
+**Which DoubleML model did you use?**
+The interactive regression model (`DoubleMLIRM`) with the ATE score, which is the AIPW score above. It handles the cross-fitting (5 folds), repeats it over 5 random splits and combines them with the median rule. We pass it the four learners through `mlr3`, and use its per-patient scores for the subgroups and its propensity predictions for the overlap check.
 
 **Which learner predicts best?**
 On all covariates, out-of-sample R² for the outcome is 0.253 for logit and lasso, 0.251 for boosting and 0.242 for random forest. Logit is as good as the flexible methods, so the relationships are close to linear on the logit scale, which is why ML doesn't beat regression adjustment.
@@ -374,8 +350,8 @@ It's CRA vs IRA: the course's homogeneous and heterogeneous treatment effect mod
 
 ### Propensity score, IPW and overlap
 
-**Your random forest and boosting propensity scores range from 0.30 to 0.74. Isn't that a problem?**
-They're fitting noise: the scores can't tell aspirin patients from controls (AUC 0.49 to 0.50 with every learner), and the arms' average scores differ by at most 0.001. Lasso finds nothing that predicts assignment and puts everyone at 0.50. The AIPW estimates barely change across learners because the doubly robust score is insensitive to propensity errors when the outcome model is good. No score is near 0 or 1; the largest inverse-propensity weight is 3.7, so the 0.01 trimming never binds.
+**Your random forest and boosting propensity scores range from about 0.28 to 0.76. Isn't that a problem?**
+They're fitting noise: the scores can't tell aspirin patients from controls (AUC 0.48 to 0.49 with every learner), and the arms' average scores differ by at most 0.002. Lasso finds nothing that predicts assignment and puts everyone at 0.50. The AIPW estimates barely change across learners because the doubly robust score is insensitive to propensity errors when the outcome model is good. No score is near 0 or 1; the largest inverse-propensity weight is 3.9, so the 0.01 trimming never binds.
 
 **What does IPW give, and why is its SE larger?**
 Hajek (normalized) IPW with a logit propensity score gives −1.71, −1.72 and −1.53 on Sets 1 to 3, SE 0.71. The SE treats the propensity score as known, which is conservative; with an estimated score the true SE is somewhat smaller (Hirano, Imbens and Ridder 2003).
@@ -398,13 +374,13 @@ Regress ψ on the variable's subgroup dummies with robust (HC2) standard errors 
 Holm controls the same family-wise error rate and is never less powerful than Bonferroni.
 
 **So does aspirin not work in drowsy or unconscious patients?**
-We can't say that. Their estimate is +0.25 with an interval from −1.53 to +2.02, which includes the overall effect of −1.59. The difference from alert patients has p = 0.04 unadjusted but 0.25 after correction. It's a hypothesis, and the prognosis index is our way of testing it more powerfully.
+We can't say that. Their estimate is +0.24 with an interval from −1.53 to +2.01, which includes the overall effect of −1.57. The difference from alert patients has p = 0.045 unadjusted but 0.27 after correction. It's a hypothesis, and the prognosis index is our way of testing it more powerfully.
 
 **What about age, where 65 to 74 benefit most and 85+ least?**
-The pattern isn't monotone (under 65: −1.50; 65–74: −3.06; 75–84: −1.05; 85+: +0.53), and the equality test gives p = 0.25 before any correction.
+The pattern isn't monotone (under 65: −1.50; 65–74: −3.06; 75–84: −1.01; 85+: +0.61), and the equality test gives p = 0.23 before any correction.
 
 **Oceania looks harmed.**
-+2.23 from 1,016 patients, with an interval from −3.1 to +7.5. Small subgroups produce extreme estimates by chance, which is why we test equality instead of reading individual estimates.
++2.24 from 1,016 patients, with an interval from −3.1 to +7.5. Small subgroups produce extreme estimates by chance, which is why we test equality instead of reading individual estimates.
 
 **Do you have the power to detect subgroup differences?**
 Limited. Subgroup SEs range from 0.7 to 2.7 points; for two halves of the sample, the SE of the difference is about 1.3, so a difference would need to be about 3.6 points to be detected with 80% power, more than twice the average effect. That's another reason for the prognosis index, which pools all covariates into one dimension.
@@ -469,11 +445,11 @@ It matters. With the same relative effect for everyone, high-risk patients would
 
 ### Code and reproducibility
 
-**What did you write yourselves?**
-Everything in `code/01` to `code/06`. DML is written by hand (`code/04_ipw_dml.R`: cross-fitting, the AIPW score, the median rule) and checked against DoubleML, for the prompt's bonus.
+**What code did you use?**
+Our R scripts in `code/01` to `code/06`. Regression adjustment uses `lm` with `sandwich` standard errors; DML uses the DoubleML package with `mlr3` learners (`code/04_ipw_dml.R`); the prognosis index uses `glm` and `ranger` (`code/06_prognosis.R`).
 
 **Can someone reproduce your results?**
-Yes: run the six scripts in order from the repository root. All randomness uses fixed seeds (4140 plus the split number). Step 4 takes about 12 minutes; the others take seconds to a minute.
+Yes: run the six scripts in order from the repository root. All randomness uses fixed seeds (4140 plus the split number). Step 4 takes about 25 minutes; the others take seconds to a minute.
 
 ---
 
@@ -501,9 +477,9 @@ Yes: run the six scripts in order from the repository root. All randomness uses 
 | IRA | −1.71 (0.64) | −1.72 (0.64) | −1.53 (0.62), p = 0.014 |
 | IRA interaction test p | 0.26 | 0.61 | 0.07 |
 | IPW (logit) | −1.71 (0.71) | −1.72 (0.71) | −1.53 (0.71) |
-| DML logit | −1.79 (0.64) | −1.80 (0.63) | −1.61 (0.62) |
-| DML lasso | −1.78 (0.64) | −1.79 (0.63) | −1.59 (0.62), p = 0.010 |
-| DML random forest | −1.86 (0.65) | −1.84 (0.64) | −1.72 (0.63) |
+| DML logit | −1.77 (0.64) | −1.77 (0.63) | −1.56 (0.62) |
+| DML lasso | −1.77 (0.64) | −1.77 (0.63) | −1.56 (0.62), p = 0.011 |
+| DML random forest | −1.82 (0.64) | −1.89 (0.64) | −1.72 (0.63) |
 | DML boosting | −1.76 (0.64) | −1.85 (0.64) | −1.60 (0.62) |
 
 | Quantity | Value |
@@ -513,24 +489,23 @@ Yes: run the six scripts in order from the repository root. All randomness uses 
 | Relative reduction | 2 to 3% (risk ratio 0.975) |
 | Death only: DIM | −1.20 (0.61), CI [−2.40, −0.00] |
 | Death only: IRA Sets 1 / 2 / 3 | −1.28 / −1.27 / −1.16 (SE 0.55) |
-| Death only: DML | −1.00 to −1.36 (SE 0.54 to 0.56); Set 3 CIs reach zero |
-| DML vs DoubleML | within 0.05 pp |
+| Death only: DML | −0.98 to −1.43 (SE 0.54 to 0.56); Set 3 CIs include zero |
 | Outcome-model R², Set 3 | 0.253 logit and lasso, 0.251 boosting, 0.242 random forest |
-| Cross-fitted propensity ranges, Set 3 | logit 0.38–0.64; lasso 0.50; random forest 0.30–0.72; boosting 0.30–0.74 |
-| Propensity AUC (arm) / max weight | 0.49 to 0.50 / 3.7 |
+| Cross-fitted propensity ranges, Set 3 | logit 0.33–0.65; lasso 0.50; random forest 0.30–0.73; boosting 0.28–0.76 |
+| Propensity AUC (arm) / max weight | 0.48 to 0.49 / 3.9 |
 
-**Q2: subgroups (lasso, Set 3; overall −1.59, SE 0.62)**
+**Q2: subgroups (lasso, Set 3; overall −1.57, SE 0.62)**
 
 | Variable | Subgroup effects (pp) | Equal p | Holm |
 |---|---|---|---|
-| Age | <65 −1.50; 65–74 −3.06; 75–84 −1.05; 85+ +0.53 | 0.25 | 1.00 |
-| Sex | female −0.75; male −2.33 | 0.20 | 0.98 |
-| Atrial fibrillation | no −1.60; yes −1.57 | 0.99 | 1.00 |
-| Stroke subtype | LACS −1.27; PACS −2.14; TACS −1.15; POCS/other −1.26 | 0.90 | 1.00 |
-| Consciousness | alert −2.15 (CI −3.63 to −0.67); drowsy/unconscious +0.25 (−1.53 to +2.02) | 0.04 | 0.25 |
-| Region | Europe −1.74; Oceania +2.23; rest of world −2.49 | 0.33 | 1.00 |
+| Age | <65 −1.50; 65–74 −3.06; 75–84 −1.01; 85+ +0.61 | 0.23 | 0.99 |
+| Sex | female −0.73; male −2.31 | 0.20 | 0.99 |
+| Atrial fibrillation | no −1.58; yes −1.52 | 0.97 | 1.00 |
+| Stroke subtype | LACS −1.22; PACS −2.13; TACS −1.12; POCS/other −1.26 | 0.90 | 1.00 |
+| Consciousness | alert −2.12 (CI −3.60 to −0.64); drowsy/unconscious +0.24 (−1.53 to +2.01) | 0.045 | 0.27 |
+| Region | Europe −1.72; Oceania +2.24; rest of world −2.42 | 0.33 | 0.99 |
 
-Untreated risk: alert 56%, drowsy or unconscious 89%. Consciousness for death alone: alert −1.85, drowsy +1.70, p = 0.02, Holm 0.12.
+Untreated risk: alert 56%, drowsy or unconscious 89%. Consciousness for death alone: alert −1.86, drowsy +1.72, p = 0.02, Holm 0.11.
 
 **Q3: prognosis index (cross-fit logit, 20 splits)**
 
@@ -557,14 +532,14 @@ Untreated risk: alert 56%, drowsy or unconscious 89%. Consciousness for death al
 ## Part 6: Weak spots and how to handle them
 
 - **Death alone is weaker.** The unadjusted CI only just excludes zero, and the DML CIs with all covariates reach zero. Lead with the composite outcome; say death "points the same way."
-- **The consciousness result doesn't survive correction** (0.04 → 0.25). Present it as a hypothesis that motivates Q3, never as a finding.
+- **The consciousness result doesn't survive correction** (0.045 → 0.27). Present it as a hypothesis that motivates Q3, never as a finding.
 - **Minimization details.** We know the IST used minimization but haven't confirmed its factors. Don't name them unless you've checked the Lancet methods.
 - **Open trial.** Dependence is partly a judgment, and assessors may have known the treatment. Death is objective and agrees in direction.
 - **Extract, not the full trial.** 18,304 of 19,435 patients; we don't know why the rest are missing. Balance in our sample is excellent.
 - **No compliance data,** so only ITT.
 - **Limited power for subgroups.** Differences under about 3.6 points between halves of the sample are hard to detect.
 - **Q3 isn't causal about prognosis,** and it uses the primary outcome only.
-- **Slide 2's "38 columns"** vs slide 4's "42 covariate columns": 42 columns, 38 regressors. Have the answer ready.
+- **42 columns vs 38 regressors** (slides 2 to 4): 42 is every category, 38 after dropping one baseline per categorical variable. Have the answer ready.
 - **The charts use Helvetica Neue** while the slide text uses Inter; on some machines they may look slightly different.
 
 ---
