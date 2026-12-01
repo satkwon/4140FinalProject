@@ -1,0 +1,40 @@
+<section id="dml-method">
+<h2 class="title">DML lets machine learning choose the functional form</h2>
+<div class="cols">
+<div class="col col-wide">
+<h3 class="sub">The AIPW (doubly robust) score</h3>
+<table class="tbl">
+<tr><th style="width:38%; text-align:left">Piece</th><th style="text-align:left">Estimated by machine learning</th></tr>
+<tr><td>Outcome, aspirin arm</td><td>ĝ₁(X) ≈ E[Y | D = 1, X]</td></tr>
+<tr><td>Outcome, control arm</td><td>ĝ₀(X) ≈ E[Y | D = 0, X]</td></tr>
+<tr><td>Propensity score</td><td>m̂(X) ≈ P(D = 1 | X)</td></tr>
+</table>
+<p class="note">ψᵢ = ĝ₁ − ĝ₀ + D(Y − ĝ₁)/m̂ − (1 − D)(Y − ĝ₀)/(1 − m̂). The ATE is the average of ψᵢ over all patients. Same estimator as Lab 7; like IRA, it lets the effect vary with X.</p>
+</div>
+<div class="col">
+<h3 class="sub">Procedure</h3>
+<ul class="list">
+<li>Four learners: logit, lasso, random forest, boosting.</li>
+<li>5-fold cross-fitting: each patient is predicted by models trained on the other four folds.</li>
+<li>Repeated over 5 random splits; we report the median.</li>
+<li>Same three control sets as the regressions.</li>
+<li>Written by hand, checked against the DoubleML package.</li>
+</ul>
+</div>
+</div>
+<aside>Why DML: with 20 covariates, the possible interactions and functional forms are too many to specify by hand. DML estimates the covariate relationships with machine learning, then plugs them into a score that is insensitive to small errors in those estimates (Chernozhukov et al. 2018).
+
+The AIPW score is the doubly robust estimator from Note 6 and Lab 7. It starts from the outcome-model prediction of each patient's effect, ĝ₁ − ĝ₀, then corrects it with the weighted prediction errors. It stays consistent if either the outcome models or the propensity score is right; here the propensity score is known to be 0.5 by design.
+
+It fits separate outcome models in each arm, so like IRA it allows a heterogeneous effect. The homogeneous vs heterogeneous comparison is CRA vs IRA on the previous slide.
+
+Each patient's ψᵢ is a noisy estimate of their own treatment effect. Averaging over everyone gives the ATE; averaging within a subgroup gives that subgroup's effect, which is how we estimate subgroups next.
+
+Cross-fitting: split patients into 5 folds. Train every model on 4 folds and predict the 5th; rotate. No patient is predicted by a model that saw their own outcome, which prevents overfitting from biasing the estimate.
+
+Repeated splits: the answer depends a little on the random split, so we repeat with 5 splits and take the median; the SE includes the spread across splits.
+
+Learners use fixed settings chosen in advance: lasso penalty by 5-fold CV; random forest with 500 trees; boosting with 300 rounds of depth-3 trees.
+
+Bonus from the prompt: we wrote the cross-fitting estimator ourselves (code/04_ipw_dml.R) and checked it against DoubleML.</aside>
+</section>

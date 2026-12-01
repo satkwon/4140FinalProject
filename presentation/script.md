@@ -1,8 +1,8 @@
 # Presentation script and Q&A prep
 
-Covers everything in the project so far: data cleaning (`code/01_clean_data.R`), regression adjustment (`code/02_regression_adjustment.R`), balance (`code/03_balance.R`), and slides 1 to 5 in `presentation/slides.pdf`. The plans for subgroups, DML and the prognosis index are included as plans, since they are not run yet.
+Covers everything in the project so far: data cleaning (`code/01_clean_data.R`), regression adjustment (`code/02_regression_adjustment.R`), balance (`code/03_balance.R`), IPW and double machine learning (`code/04_ipw_dml.R`), subgroups (`code/05_subgroups.R`), and slides 1 to 8 in `presentation/slides.pdf`. The prognosis index is included as a plan, since it is not run yet.
 
-- **Part 1:** talk track, slide by slide (about 12 minutes)
+- **Part 1:** talk track, slide by slide (about 18 minutes)
 - **Part 2:** decision log: every choice, why we made it, and whether it matters
 - **Part 3:** anticipated questions with answers
 - **Part 4:** numbers cheat sheet
@@ -12,11 +12,11 @@ Covers everything in the project so far: data cleaning (`code/01_clean_data.R`),
 
 ## Part 1: Talk track
 
-Suggested timing: slide 1 (0:30), slide 2 (1:30), slide 3 (2:30), slide 4 (2:00), slide 5 (3:00), next steps (2:00). About 11.5 minutes, leaving room for questions.
+Suggested timing: slide 1 (0:30), slide 2 (1:30), slide 3 (2:30), slide 4 (2:00), slide 5 (3:00), slide 6 (2:00), slide 7 (2:00), slide 8 (2:30), next steps (1:00). About 17 minutes, leaving room for questions.
 
 ### Slide 1: Title (0:30)
 
-> We're Nathan Kwon and Jisung Choo. Our project asks whether aspirin helps patients after an acute stroke, and, more importantly, whether some patients benefit more than others. We use the International Stroke Trial. Today we'll walk through our data decisions, our identification strategy, our first estimates of the average effect, and our plan for the heterogeneity questions.
+> We're Nathan Kwon and Jisung Choo. Our project asks whether aspirin helps patients after an acute stroke, and, more importantly, whether some patients benefit more than others. We use the International Stroke Trial. Today we'll walk through our data decisions, our identification strategy, our estimates of the average effect using regression and machine learning, our subgroup results, and our plan for the prognosis index.
 
 ### Slide 2: Research questions and data (1:30)
 
@@ -64,13 +64,37 @@ Suggested timing: slide 1 (0:30), slide 2 (1:30), slide 3 (2:30), slide 4 (2:00)
 
 **If asked to translate:** 1.6 points means treating about 60 patients with aspirin prevents one death or dependence at six months (1 / 0.0162 ≈ 62). Relative to the 63.8% baseline, it's a 2.5% relative reduction.
 
-### Next steps (2:00, said over a closing slide or the last slide)
+### Slide 6: DML lets machine learning choose the functional form (2:00)
+
+> Regression adjustment assumes the covariates enter linearly. With 20 covariates there are far too many possible interactions and shapes to specify by hand, so as a robustness check we let machine learning estimate those relationships. That's double, or debiased, machine learning.
+>
+> We use the AIPW score, the doubly robust estimator from Lab 7. It has three pieces, each estimated by machine learning: a model for the outcome in the aspirin arm, one for the control arm, and the propensity score. Each patient gets a score ψ: the predicted difference between the two arms, corrected by the weighted prediction errors. The average of ψ over everyone is the ATE. Because it fits a separate outcome model in each arm, it lets the effect vary with the covariates, like IRA.
+>
+> On the right is the procedure. Every one of those prediction models is fit with four learners: logit, lasso, random forest and boosting. We use 5-fold cross-fitting: we split patients into five folds, train on four and predict the fifth, and rotate, so no patient is ever predicted by a model that saw their own outcome. That prevents overfitting from biasing the estimate. Because the answer depends slightly on the random split, we repeat it with five different splits and report the median. We wrote the estimator ourselves and checked it against the DoubleML package.
+
+### Slide 7: Machine learning estimates match regression adjustment (2:00)
+
+> Every number in this table is between −1.59 and −1.86 percentage points, and every one has a confidence interval that excludes zero. The last row repeats IRA from the regression slide for comparison.
+>
+> Reading across, the control sets: Sets 1 and 2 give about −1.8 and Set 3 about −1.6, the same pattern as the regressions, and the move is well inside one standard error. Reading down, the learners: within any column they differ by at most 0.13 points.
+>
+> The standard errors are 0.62 to 0.65, about the same as IRA. Machine learning didn't find structure the linear model missed: logit and lasso predict the outcome as well as boosting, and better than random forest. So the linear adjustment was already doing the job.
+>
+> One caveat in the footnote: for death alone, the estimates are −1.0 to −1.4, and with the largest control set the confidence intervals reach zero. The composite outcome is the more robust finding.
+
+### Slide 8: Only consciousness hints at a different effect (2:30)
+
+> Now our second question: who benefits most and least? Each patient's AIPW score from the last slide is a noisy estimate of their own treatment effect, so averaging it within a subgroup gives that subgroup's effect. We pre-specified six variables: age, sex, atrial fibrillation, stroke subtype, consciousness and region.
+>
+> The orange line is the overall effect, −1.59. Most subgroups sit close to it. The key column is on the right: for each variable, a test of whether all its subgroup effects are equal, adjusted for testing six variables. We don't compare which subgroups happen to be significant, because one significant subgroup next to an insignificant one is not evidence that they differ.
+>
+> One variable stands out: consciousness. Fully alert patients benefit by about 2.2 points, while drowsy or unconscious patients show no benefit at all. Unadjusted, that difference has p = 0.04, and it holds with every learner. After adjusting for six tests it's p = 0.25, so we treat it as a hypothesis, not a finding.
+>
+> But it's an interesting one. Drowsy and unconscious patients have the worst prognosis: 89% are dead or dependent at six months without aspirin. That's exactly the earlier hint that patients with a poor prognosis benefit less. Rather than testing one variable at a time, our next step combines all the covariates into a single prognosis index.
+
+### Next steps (1:00, said over the last slide)
 
 > Here's what comes next.
->
-> For robustness to functional form and to machine learning methods, we'll estimate the average effect with double/debiased machine learning, using the AIPW score with cross-fitting and comparing learners such as lasso, random forests and boosting. We'll use the DoubleML package, and we're also writing the cross-fitting estimator by hand. We'll also report IPW as a check.
->
-> For subgroups, we'll estimate the effect within pre-specified groups (age, sex, atrial fibrillation, stroke subtype, consciousness and region) and test whether the effects differ, rather than just pointing at whichever subgroup looks different.
 >
 > For the prognosis index, we'll predict each patient's probability of a bad outcome without aspirin from a model fit on control patients, then estimate the aspirin effect within prognosis groups. The key statistical issue is endogenous stratification: if a control patient's own outcome is used to fit the model that scores them, the groups are biased. We avoid that by making sure no patient is scored by a model trained on their own outcome, using cross-fitting or leave-one-out, following Abadie, Chingos and West (2018).
 
@@ -206,6 +230,38 @@ To avoid a specification search. We commit to the sets before looking at results
 **The interaction test in Set 3 has p = 0.07. Isn't that close to evidence of heterogeneity?**
 It's suggestive at most. It jointly tests 38 interactions, it's one of several tests we ran, and the Set 1 and Set 2 tests show nothing (p = 0.26, 0.61). It's also limited to linear heterogeneity in these covariates. That's exactly why we're doing the subgroup analysis, DML and the prognosis index carefully rather than reading it off this test.
 
+### Machine learning (slides 6 and 7)
+
+**Why use DML in a randomized trial where the propensity score is known?**
+The propensity score is known (about 0.5), so DML's main gain is in the outcome models. Flexible learners can capture nonlinearities and interactions that our linear IRA misses, which could reduce the standard error further. It also answers the prompt's question about robustness to the choice of ML method. In our data it gave no extra precision: SEs of 0.62 to 0.65, the same as IRA.
+
+**What is cross-fitting and why do you need it?**
+We split patients into 5 folds, fit every prediction model on 4 folds, and predict the 5th, rotating through all five. Each patient's predictions come from models that never saw that patient's outcome. Without it, a flexible learner like a random forest can partly memorize each patient's outcome, and that overfitting leaks into the treatment effect estimate.
+
+**Why 5 folds, and why repeat the split?**
+5 folds is the standard choice: each model trains on 80% of about 18,300 patients. The estimate depends slightly on which patients land in which fold, so we repeat with 5 random splits and take the median. The reported SE adds the spread across splits (Chernozhukov et al. 2018). The lasso also picks its penalty by its own 5-fold cross-validation inside each training set; that's separate from cross-fitting.
+
+**What is AIPW?**
+The doubly robust estimator from Note 6 and Lab 7: it combines an outcome model in each arm with the propensity score, and stays consistent if either one is right. DML is the same score with machine-learned models and cross-fitting.
+
+**Where's the homogeneous vs heterogeneous comparison in the ML results?**
+It's CRA vs IRA on slide 5, the course's homogeneous and heterogeneous treatment effect models (Note 2). AIPW, like IRA, allows a heterogeneous effect. In an RCT both models target the ATE, which is why CRA and IRA agree.
+
+**Which learner works best?**
+On Set 3 the out-of-sample R² for the outcome is 0.253 for logit and lasso, 0.251 for boosting and 0.242 for random forest. The relationship is close to linear on the logit scale, which is why ML doesn't beat regression adjustment.
+
+**Your random forest and boosting propensity scores range from about 0.25 to 0.77. Isn't that a problem?**
+The true propensity is 0.5 for everyone, so those learners are fitting noise. Lasso correctly shrinks every score to 0.50. The estimates barely move because the AIPW score is insensitive to propensity-score errors when the outcome model is good, and no score is near 0 or 1, so the 0.01 trimming never binds. The overlap figure is `output/figures/propensity_overlap.png`.
+
+**What about IPW?**
+Hajek IPW with a logit propensity score gives −1.71, −1.72 and −1.53 on Sets 1 to 3. Its SE (0.71) treats the propensity score as known, which is conservative; with an estimated score the true SE is somewhat smaller (Hirano, Imbens and Ridder 2003).
+
+**How do you know your hand-written DML is right?**
+We ran the same models through DoubleML's interactive regression model, whose ATE score is the same AIPW score. The two agree to within 0.05 points everywhere; the small gaps come from DoubleML drawing its own random folds.
+
+**Which estimate should we take as the answer?**
+IRA on the pre-specified control sets remains the main estimate: about −1.5 to −1.7 points. DML is the robustness check, and it agrees.
+
 ### Interpretation
 
 **Is 1.6 percentage points clinically meaningful?**
@@ -217,13 +273,36 @@ Yes. The ITT effect is a net effect: any harm from bleeding is already included 
 **Does "patients with a poor prognosis benefit less" mean on the absolute or the relative scale?**
 It matters. If aspirin had the same relative effect for everyone, high-risk patients would gain more in absolute terms simply because their baseline risk is higher. We'll report effects on the absolute (risk difference) scale, which is what matters for a treatment decision, and be explicit about the scale when interpreting the prognosis results.
 
-### Heterogeneity and next steps (planned)
+### Subgroups (slide 8)
 
-**How will you avoid finding false subgroup effects?**
-Pre-specify the subgroups (age group, sex, atrial fibrillation, stroke subtype, alert vs not, region), report all of them, test whether effects differ across groups rather than whether each is individually significant, and adjust for multiple testing (for example Holm). A subgroup looking significant while another doesn't is not evidence of a difference.
+**How do you get a subgroup effect from AIPW?**
+Each patient's cross-fitted AIPW score ψᵢ has expected value equal to their conditional treatment effect τ(Xᵢ). So the average of ψ over a subgroup estimates that subgroup's ATE, with SE = sd(ψ) / √n. Each patient's score is averaged over the 5 random splits first.
+
+**Why lasso on Set 3 for the subgroups?**
+Set 3 contains every subgroup variable, so the outcome models adjust for them. Lasso ties logit for the best out-of-fold fit and correctly estimates a 0.5 propensity for everyone. We fixed that choice before looking at subgroup results, and report the other learners as a check: the consciousness p-value is 0.02 to 0.04 with all four.
+
+**How did you avoid finding false subgroup effects?**
+The six variables were pre-specified in the cleaning script. We report all of them, test whether effects differ across a variable's levels instead of whether each subgroup is individually significant, and Holm-adjust for the six tests.
+
+**What exactly is the "equal p" test?**
+Regress ψ on the variable's subgroup dummies with robust (HC2) standard errors, and jointly test that all the dummy coefficients are zero, which means every subgroup has the same effect.
+
+**So does aspirin not work in drowsy or unconscious patients?**
+We can't say that. Their estimate is +0.25 with a CI from −1.53 to +2.02, which includes the overall effect of −1.59. The difference from alert patients has p = 0.04 unadjusted but 0.25 after correcting for six tests. It's a hypothesis worth testing, which is what the prognosis index does. It's also consistent with the earlier hint: these patients have the worst prognosis (89% bad outcome without aspirin).
+
+**Couldn't that just be a ceiling effect?**
+Partly, maybe. With 89% already dead or dependent, there's less room for any treatment to change the outcome. That's also why the absolute scale matters: a treatment with the same relative effect would still show a different absolute effect in groups with different baseline risk.
+
+**What about age, where 65 to 74 benefit most and 85+ least?**
+The pattern isn't monotone (under 65: −1.50; 65 to 74: −3.06; 75 to 84: −1.05; 85+: +0.53), and the equality test has p = 0.25 before any correction. For death alone, age has p = 0.04 unadjusted and 0.18 after correction.
+
+**Oceania looks like it's harmed.**
++2.23 from only 1,016 patients, with a CI from −3.1 to +7.5. Small subgroups produce extreme estimates by chance, which is why we test equality rather than reading individual estimates.
 
 **Do you have the power to detect heterogeneity?**
-Limited, and it's worth saying upfront. The overall effect has a standard error of about 0.64. Comparing two halves of the sample, the standard error of the difference is about 1.3, so a real difference would need to be about 3.6 points to be detected with 80% power. That's more than twice the average effect. A finding of no detectable heterogeneity is plausible and acceptable per the prompt.
+Limited. Subgroup SEs range from 0.7 to 2.7 points. For two halves of the sample, the SE of the difference is about 1.3, so a real difference would need to be about 3.6 points to be detected with 80% power, more than twice the average effect. A finding of no detectable heterogeneity is acceptable per the prompt.
+
+### Prognosis index (planned)
 
 **What is endogenous stratification and how will you avoid it?**
 If we fit a prognosis model on control patients and use it to score those same patients, each control patient's predicted risk partly reflects their own realized outcome. Controls with bad outcomes get pushed into the high-risk group, which makes the control arm look worse in high-risk groups and better in low-risk groups, biasing the estimated effects by group (Abadie, Chingos and West 2018). The fix is to never score a patient with a model trained on their own outcome: leave-one-out or K-fold cross-fitting for control patients, and the full-control model for treated patients, whose outcomes were never used.
@@ -231,11 +310,6 @@ If we fit a prognosis model on control patients and use it to score those same p
 **Why fit the prognosis model on control patients only?**
 The index should measure risk without aspirin. Fitting on controls predicts each patient's untreated outcome, Y(0). Fitting on everyone would mix in the treatment effect.
 
-**Why use DML in a randomized trial where the propensity score is known?**
-The propensity score is known (about 0.5), so DML's main gain is in the outcome models. Flexible learners can capture nonlinearities and interactions that our linear IRA misses, which can reduce the standard error further. Cross-fitting prevents overfitting bias. It also answers the prompt's question about robustness to the choice of ML method.
-
-**Why IPW with an estimated propensity score if you know the true one?**
-As a robustness check. Estimating the propensity score in an RCT can slightly improve precision by correcting chance imbalances, similar to regression adjustment.
 
 ---
 
@@ -253,6 +327,16 @@ As a robustness check. Estimating the propensity score in an RCT can slightly im
 | DIM, death or dependence | −1.62 pp (SE 0.71), CI [−3.01, −0.22] |
 | IRA Set 1 / 2 / 3 | −1.71 (0.64) / −1.72 (0.64) / −1.53 (0.62) |
 | Interaction tests (IRA Set 1 / 2 / 3) | p = 0.26 / 0.61 / 0.07 |
+| DML (AIPW, 4 learners, 3 sets) | −1.59 to −1.86, SE 0.62 to 0.65, all CIs exclude zero |
+| DML, death only | −1.00 to −1.36, SE 0.54 to 0.56; Set 3 CIs reach zero |
+| IPW (logit), Sets 1 / 2 / 3 | −1.71 / −1.72 / −1.53 (SE 0.71, conservative) |
+| Cross-fitting | 5 folds, median over 5 random splits |
+| Outcome-model R², Set 3 | 0.253 logit and lasso, 0.251 boosting, 0.242 random forest |
+| Subgroups: overall (lasso, Set 3) | −1.59 (SE 0.62) |
+| Consciousness: alert / drowsy or unconscious | −2.15 (0.75) / +0.25 (0.90); p = 0.04, Holm 0.25 |
+| Control risk: alert / drowsy or unconscious | 56% / 89% |
+| Other equality tests (unadjusted) | age 0.25, sex 0.20, AF 0.99, subtype 0.90, region 0.33 |
+| Death only, consciousness | alert −1.85 / drowsy +1.70; p = 0.02, Holm 0.12 |
 | DIM, death only | −1.20 pp (SE 0.61), CI [−2.40, −0.00] |
 | IRA, death only, Sets 1 / 2 / 3 | −1.28 / −1.27 / −1.16 (all SE 0.55) |
 | SE reduction from adjustment | 10 to 13% |
@@ -269,10 +353,11 @@ As a robustness check. Estimating the propensity score in an RCT can slightly im
 
 ## Part 5: Weak spots to be upfront about
 
-- **Death-only DIM is borderline.** Its CI upper bound is −0.00. The adjusted death-only estimates are clearly significant (SE 0.55), but don't oversell the unadjusted one.
+- **Death only is borderline.** The unadjusted CI upper bound is −0.00. The regression-adjusted estimates are significant, but the DML estimates with Set 3 (about −1.0, SE 0.54 to 0.56) have CIs that just include zero. Lead with the composite outcome.
 - **Sample extract.** We have 18,301 of nearly 20,000 enrolled patients and don't know exactly why the rest are missing.
 - **No compliance data,** so we can only estimate ITT.
 - **Limited power for heterogeneity.** Differences smaller than about 3.6 points between halves of the sample are hard to detect.
+- **The consciousness result doesn't survive multiple-testing correction** (p = 0.04 unadjusted, 0.25 Holm). Present it as a hypothesis that motivates the prognosis index, not as a finding.
 - **Trial design details** (heparin factorial, blinding) are from our understanding of the IST and should be checked against the original paper before stating them firmly.
 - **Progress report wording to fix.** "IRA will do strictly the same as or better" should be "asymptotically no less precise." The report also says "18,301 patients with no missing values" in a way that could suggest rows were dropped for missingness; the raw data had no missing values, and only the 3 duplicates were dropped.
 
@@ -282,5 +367,6 @@ As a robustness check. Estimating the propensity score in an RCT can slightly im
 - Abadie, A., Chingos, M. and West, M. (2018). Endogenous stratification in randomized experiments. *Review of Economics and Statistics*.
 - Chernozhukov, V. et al. (2018). Double/debiased machine learning for treatment and structural parameters. *Econometrics Journal*.
 - Freedman, D. (2008). On regression adjustments to experimental data. *Advances in Applied Mathematics*.
+- Hirano, K., Imbens, G. and Ridder, G. (2003). Efficient estimation of average treatment effects using the estimated propensity score. *Econometrica*.
 - International Stroke Trial Collaborative Group (1997). The International Stroke Trial (IST). *The Lancet*.
 - Lin, W. (2013). Agnostic notes on regression adjustments to experimental data: reexamining Freedman's critique. *Annals of Applied Statistics*.

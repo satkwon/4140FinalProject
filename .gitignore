@@ -28,6 +28,13 @@ output/figures/*
 output/tables/*
 !output/figures/.gitkeep
 !output/tables/.gitkeep
+output/*.rds
+
+# --- Course materials (instructor's notes and labs; reference only, not ours to publish) ---
+docs/1.4.note.*.pdf
+docs/Econ4140_*Lab_*.ipynb
+docs/sample final report*.pdf
+docs/Econometrics Game Prompt FA25.pdf
 
 # --- OS / editor ---
 .DS_Store
