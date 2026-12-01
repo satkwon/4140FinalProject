@@ -210,5 +210,204 @@ Control counts are 10, 15 and 38 regressors: one reference category is dropped f
 If asked about death alone (a harder, objectively measured outcome that is part of the composite): −1.20 (SE 0.61) unadjusted; −1.28, −1.27 and −1.16 (SE 0.55) with Sets 1 to 3, CRA and IRA identical. Interactions p = 0.13, 0.07, 0.11. The unadjusted CI only just excludes zero [−2.40, −0.00].</aside>
 </section>
 
+<section id="dml-method">
+<h2 class="title">DML lets machine learning choose the functional form</h2>
+<div class="cols">
+<div class="col col-wide">
+<h3 class="sub">The AIPW (doubly robust) score</h3>
+<table class="tbl">
+<tr><th style="width:38%; text-align:left">Piece</th><th style="text-align:left">Estimated by machine learning</th></tr>
+<tr><td>Outcome, aspirin arm</td><td>ĝ₁(X) ≈ E[Y | D = 1, X]</td></tr>
+<tr><td>Outcome, control arm</td><td>ĝ₀(X) ≈ E[Y | D = 0, X]</td></tr>
+<tr><td>Propensity score</td><td>m̂(X) ≈ P(D = 1 | X)</td></tr>
+</table>
+<p class="note">ψᵢ = ĝ₁ − ĝ₀ + D(Y − ĝ₁)/m̂ − (1 − D)(Y − ĝ₀)/(1 − m̂). The ATE is the average of ψᵢ over all patients. Same estimator as Lab 7; like IRA, it lets the effect vary with X.</p>
+</div>
+<div class="col">
+<h3 class="sub">Procedure</h3>
+<ul class="list">
+<li>Four learners: logit, lasso, random forest, boosting.</li>
+<li>5-fold cross-fitting: each patient is predicted by models trained on the other four folds.</li>
+<li>Repeated over 5 random splits; we report the median.</li>
+<li>Same three control sets as the regressions.</li>
+<li>Written by hand, checked against the DoubleML package.</li>
+</ul>
+</div>
+</div>
+<aside>Why DML: with 20 covariates, the possible interactions and functional forms are too many to specify by hand. DML estimates the covariate relationships with machine learning, then plugs them into a score that is insensitive to small errors in those estimates (Chernozhukov et al. 2018).
+
+The AIPW score is the doubly robust estimator from Note 6 and Lab 7. It starts from the outcome-model prediction of each patient's effect, ĝ₁ − ĝ₀, then corrects it with the weighted prediction errors. It stays consistent if either the outcome models or the propensity score is right; here the propensity score is known to be 0.5 by design.
+
+It fits separate outcome models in each arm, so like IRA it allows a heterogeneous effect. The homogeneous vs heterogeneous comparison is CRA vs IRA on the previous slide.
+
+Each patient's ψᵢ is a noisy estimate of their own treatment effect. Averaging over everyone gives the ATE; averaging within a subgroup gives that subgroup's effect, which is how we estimate subgroups next.
+
+Cross-fitting: split patients into 5 folds. Train every model on 4 folds and predict the 5th; rotate. No patient is predicted by a model that saw their own outcome, which prevents overfitting from biasing the estimate.
+
+Repeated splits: the answer depends a little on the random split, so we repeat with 5 splits and take the median; the SE includes the spread across splits.
+
+Learners use fixed settings chosen in advance: lasso penalty by 5-fold CV; random forest with 500 trees; boosting with 300 rounds of depth-3 trees.
+
+Bonus from the prompt: we wrote the cross-fitting estimator ourselves (code/04_ipw_dml.R) and checked it against DoubleML.</aside>
+</section>
+
+<section id="dml">
+<h2 class="title">Machine learning estimates match regression adjustment</h2>
+
+<table class="reg num">
+<tr><th style="width:28%; text-align:left">AIPW with learner</th><th style="text-align:center">Set 1</th><th style="text-align:center">Set 2</th><th style="text-align:center">Set 3</th></tr>
+<tr><td>Logit</td><td>−1.79 (0.64)</td><td>−1.80 (0.63)</td><td>−1.61 (0.62)</td></tr>
+<tr><td>Lasso</td><td>−1.78 (0.64)</td><td>−1.79 (0.63)</td><td>−1.59 (0.62)</td></tr>
+<tr><td>Random forest</td><td>−1.86 (0.65)</td><td>−1.84 (0.64)</td><td>−1.72 (0.63)</td></tr>
+<tr><td>Boosting</td><td>−1.76 (0.64)</td><td>−1.85 (0.64)</td><td>−1.60 (0.62)</td></tr>
+<tr><td>IRA (slide 5)</td><td>−1.71 (0.64)</td><td>−1.72 (0.64)</td><td>−1.53 (0.62)</td></tr>
+</table>
+
+<p class="note">Outcome: death or dependence at six months, in percentage points; SEs in parentheses; N = 18,301. Difference in means: −1.62 (0.71). Every 95% CI excludes zero. The hand-written estimator matches the DoubleML package to within 0.05 pp. Death alone: −1.0 to −1.4 pp; with Set 3 the 95% CIs reach zero.</p>
+
+<aside>Every estimate is between −1.59 and −1.86 percentage points. The answer doesn't depend on the learner or the control set.
+
+Two robustness questions from the prompt:
+(A) Control sets: across columns, Sets 1 and 2 give about −1.8, Set 3 about −1.6, the same pattern as the regressions. The 0.2 pp move is well inside one SE.
+(B) ML methods: down each column, the four learners differ by at most 0.13 pp.
+The third, (C) homogeneous vs heterogeneous model, is CRA vs IRA on slide 5; AIPW, like IRA, allows heterogeneous effects.
+
+Precision: SEs of 0.62 to 0.65 are 10 to 14% below difference in means, about the same as IRA. Flexible learners found no nonlinear structure the linear model missed: on Set 3 the out-of-sample R² for the outcome is 0.253 for logit and lasso, 0.251 for boosting and 0.242 for random forest. The relationship is close to linear on the logit scale.
+
+Propensity scores: lasso shrinks the estimated score to 0.50 for everyone, which is the truth in this trial. Random forest and boosting produce scores from about 0.25 to 0.77 by fitting noise, but the estimates barely move, because the AIPW score is insensitive to errors in the propensity score when the outcome model is good. No score is near 0 or 1, so overlap is not a concern (figure: output/figures/propensity_overlap.png).
+
+IPW with a logit propensity score gives −1.71, −1.72 and −1.53, with a conservative SE of 0.71.
+
+Death alone: −1.0 to −1.4 pp, SE 0.54 to 0.56. With Set 3 the estimates are about −1.0 and the upper ends of the 95% CIs are between −0.00 and +0.07, so the death-only result is weaker than the composite.</aside>
+</section>
+
+<section id="subgroups">
+<h2 class="title">Only consciousness hints at a different effect</h2>
+<div style="margin-top:32px">
+<svg aria-label="Forest plot of the effect of aspirin on death or dependence by subgroup, with 95% confidence intervals and Holm-adjusted p-values for equal effects" width="1664" height="632" viewBox="0 0 1664 632" font-family="Inter, Arial, sans-serif">
+<text x="0" y="28" font-size="24" font-weight="600" fill="#1A1A1A">Subgroup</text>
+<text x="1005" y="28" font-size="24" font-weight="600" fill="#1A1A1A" text-anchor="middle">Effect and 95% CI (pp)</text>
+<text x="1490" y="28" font-size="24" font-weight="600" fill="#1A1A1A" text-anchor="end">Estimate</text>
+<text x="1664" y="28" font-size="24" font-weight="600" fill="#1A1A1A" text-anchor="end">Equal p</text>
+<rect x="0" y="44" width="1664" height="128" fill="#F0EFEA"/>
+<text x="12" y="68" font-size="24" font-weight="600" fill="#1A1A1A">Age</text>
+<text x="1652" y="68" font-size="24" fill="#1A1A1A" text-anchor="end">1.00</text>
+<text x="12" y="196" font-size="24" font-weight="600" fill="#1A1A1A">Sex</text>
+<text x="1652" y="196" font-size="24" fill="#1A1A1A" text-anchor="end">0.98</text>
+<rect x="0" y="236" width="1664" height="64" fill="#F0EFEA"/>
+<text x="12" y="260" font-size="24" font-weight="600" fill="#1A1A1A">Atrial fibrillation</text>
+<text x="1652" y="260" font-size="24" fill="#1A1A1A" text-anchor="end">1.00</text>
+<text x="12" y="324" font-size="24" font-weight="600" fill="#1A1A1A">Stroke subtype</text>
+<text x="1652" y="324" font-size="24" fill="#1A1A1A" text-anchor="end">1.00</text>
+<rect x="0" y="428" width="1664" height="64" fill="#F0EFEA"/>
+<text x="12" y="452" font-size="24" font-weight="600" fill="#1A1A1A">Consciousness</text>
+<text x="1652" y="452" font-size="24" fill="#1A1A1A" text-anchor="end">0.25</text>
+<text x="12" y="516" font-size="24" font-weight="600" fill="#1A1A1A">Region</text>
+<text x="1652" y="516" font-size="24" fill="#1A1A1A" text-anchor="end">1.00</text>
+<line x1="1005.0" y1="44" x2="1005.0" y2="588" stroke="#555555" stroke-width="2" stroke-dasharray="6 6"/>
+<line x1="940.4" y1="44" x2="940.4" y2="588" stroke="#B3541E" stroke-width="3"/>
+<text x="290" y="68" font-size="24" fill="#1A1A1A">Under 65</text>
+<text x="1490" y="68" font-size="24" fill="#1A1A1A" text-anchor="end">−1.50</text>
+<line x1="836.7" y1="60.0" x2="1051.1" y2="60.0" stroke="#1A1A1A" stroke-width="2.5"/>
+<rect x="937.3" y="53.4" width="13.3" height="13.3" fill="#1A1A1A"/>
+<text x="290" y="100" font-size="24" fill="#1A1A1A">65 to 74</text>
+<text x="1490" y="100" font-size="24" fill="#1A1A1A" text-anchor="end">−3.06</text>
+<line x1="787.1" y1="92.0" x2="974.1" y2="92.0" stroke="#1A1A1A" stroke-width="2.5"/>
+<rect x="873.6" y="85.0" width="14.1" height="14.1" fill="#1A1A1A"/>
+<text x="290" y="132" font-size="24" fill="#1A1A1A">75 to 84</text>
+<text x="1490" y="132" font-size="24" fill="#1A1A1A" text-anchor="end">−1.05</text>
+<line x1="880.5" y1="124.0" x2="1044.6" y2="124.0" stroke="#1A1A1A" stroke-width="2.5"/>
+<rect x="955.4" y="116.8" width="14.3" height="14.3" fill="#1A1A1A"/>
+<text x="290" y="164" font-size="24" fill="#1A1A1A">85 and over</text>
+<text x="1490" y="164" font-size="24" fill="#1A1A1A" text-anchor="end">0.53</text>
+<line x1="917.5" y1="156.0" x2="1135.7" y2="156.0" stroke="#1A1A1A" stroke-width="2.5"/>
+<rect x="1020.7" y="150.1" width="11.7" height="11.7" fill="#1A1A1A"/>
+<text x="290" y="196" font-size="24" fill="#1A1A1A">Female</text>
+<text x="1490" y="196" font-size="24" fill="#1A1A1A" text-anchor="end">−0.75</text>
+<line x1="906.3" y1="188.0" x2="1043.1" y2="188.0" stroke="#1A1A1A" stroke-width="2.5"/>
+<rect x="967.0" y="180.3" width="15.4" height="15.4" fill="#1A1A1A"/>
+<text x="290" y="228" font-size="24" fill="#1A1A1A">Male</text>
+<text x="1490" y="228" font-size="24" fill="#1A1A1A" text-anchor="end">−2.33</text>
+<line x1="840.5" y1="220.0" x2="980.1" y2="220.0" stroke="#1A1A1A" stroke-width="2.5"/>
+<rect x="902.4" y="212.0" width="15.9" height="15.9" fill="#1A1A1A"/>
+<text x="290" y="260" font-size="24" fill="#1A1A1A">No</text>
+<text x="1490" y="260" font-size="24" fill="#1A1A1A" text-anchor="end">−1.60</text>
+<line x1="885.0" y1="252.0" x2="995.4" y2="252.0" stroke="#1A1A1A" stroke-width="2.5"/>
+<rect x="931.2" y="243.1" width="17.9" height="17.9" fill="#1A1A1A"/>
+<text x="290" y="292" font-size="24" fill="#1A1A1A">Yes</text>
+<text x="1490" y="292" font-size="24" fill="#1A1A1A" text-anchor="end">−1.57</text>
+<line x1="837.5" y1="284.0" x2="1044.8" y2="284.0" stroke="#1A1A1A" stroke-width="2.5"/>
+<rect x="934.9" y="277.7" width="12.5" height="12.5" fill="#1A1A1A"/>
+<text x="290" y="324" font-size="24" fill="#1A1A1A">Lacunar (LACS)</text>
+<text x="1490" y="324" font-size="24" fill="#1A1A1A" text-anchor="end">−1.27</text>
+<line x1="841.6" y1="316.0" x2="1065.3" y2="316.0" stroke="#1A1A1A" stroke-width="2.5"/>
+<rect x="946.8" y="309.3" width="13.3" height="13.3" fill="#1A1A1A"/>
+<text x="290" y="356" font-size="24" fill="#1A1A1A">Partial anterior (PACS)</text>
+<text x="1490" y="356" font-size="24" fill="#1A1A1A" text-anchor="end">−2.14</text>
+<line x1="838.6" y1="348.0" x2="997.8" y2="348.0" stroke="#1A1A1A" stroke-width="2.5"/>
+<rect x="910.8" y="340.5" width="14.9" height="14.9" fill="#1A1A1A"/>
+<text x="290" y="388" font-size="24" fill="#1A1A1A">Total anterior (TACS)</text>
+<text x="1490" y="388" font-size="24" fill="#1A1A1A" text-anchor="end">−1.15</text>
+<line x1="879.9" y1="380.0" x2="1036.4" y2="380.0" stroke="#1A1A1A" stroke-width="2.5"/>
+<rect x="951.5" y="373.3" width="13.3" height="13.3" fill="#1A1A1A"/>
+<text x="290" y="420" font-size="24" fill="#1A1A1A">Posterior or other (POCS, OTH)</text>
+<text x="1490" y="420" font-size="24" fill="#1A1A1A" text-anchor="end">−1.26</text>
+<line x1="805.6" y1="412.0" x2="1101.9" y2="412.0" stroke="#1A1A1A" stroke-width="2.5"/>
+<rect x="947.9" y="406.1" width="11.7" height="11.7" fill="#1A1A1A"/>
+<text x="290" y="452" font-size="24" fill="#1A1A1A">Fully alert</text>
+<text x="1490" y="452" font-size="24" fill="#1A1A1A" text-anchor="end">−2.15</text>
+<line x1="857.6" y1="444.0" x2="977.8" y2="444.0" stroke="#1A1A1A" stroke-width="2.5"/>
+<rect x="908.9" y="435.2" width="17.5" height="17.5" fill="#1A1A1A"/>
+<text x="290" y="484" font-size="24" fill="#1A1A1A">Drowsy or unconscious</text>
+<text x="1490" y="484" font-size="24" fill="#1A1A1A" text-anchor="end">0.25</text>
+<line x1="943.0" y1="476.0" x2="1086.9" y2="476.0" stroke="#1A1A1A" stroke-width="2.5"/>
+<rect x="1008.3" y="469.4" width="13.3" height="13.3" fill="#1A1A1A"/>
+<text x="290" y="516" font-size="24" fill="#1A1A1A">Europe</text>
+<text x="1490" y="516" font-size="24" fill="#1A1A1A" text-anchor="end">−1.74</text>
+<line x1="881.5" y1="508.0" x2="987.4" y2="508.0" stroke="#1A1A1A" stroke-width="2.5"/>
+<rect x="925.4" y="499.0" width="18.0" height="18.0" fill="#1A1A1A"/>
+<text x="290" y="548" font-size="24" fill="#1A1A1A">Oceania</text>
+<text x="1490" y="548" font-size="24" fill="#1A1A1A" text-anchor="end">2.23</text>
+<line x1="880.8" y1="540.0" x2="1310.5" y2="540.0" stroke="#1A1A1A" stroke-width="2.5"/>
+<rect x="1090.4" y="534.7" width="10.6" height="10.6" fill="#1A1A1A"/>
+<text x="290" y="580" font-size="24" fill="#1A1A1A">Rest of world</text>
+<text x="1490" y="580" font-size="24" fill="#1A1A1A" text-anchor="end">−2.49</text>
+<line x1="741.4" y1="572.0" x2="1066.7" y2="572.0" stroke="#1A1A1A" stroke-width="2.5"/>
+<rect x="898.3" y="566.3" width="11.4" height="11.4" fill="#1A1A1A"/>
+<line x1="680" y1="588" x2="1330" y2="588" stroke="#1A1A1A" stroke-width="2"/>
+<line x1="680.0" y1="588" x2="680.0" y2="596" stroke="#1A1A1A" stroke-width="2"/>
+<text x="680.0" y="622" font-size="22" fill="#1A1A1A" text-anchor="middle">−8</text>
+<line x1="761.2" y1="588" x2="761.2" y2="596" stroke="#1A1A1A" stroke-width="2"/>
+<text x="761.2" y="622" font-size="22" fill="#1A1A1A" text-anchor="middle">−6</text>
+<line x1="842.5" y1="588" x2="842.5" y2="596" stroke="#1A1A1A" stroke-width="2"/>
+<text x="842.5" y="622" font-size="22" fill="#1A1A1A" text-anchor="middle">−4</text>
+<line x1="923.8" y1="588" x2="923.8" y2="596" stroke="#1A1A1A" stroke-width="2"/>
+<text x="923.8" y="622" font-size="22" fill="#1A1A1A" text-anchor="middle">−2</text>
+<line x1="1005.0" y1="588" x2="1005.0" y2="596" stroke="#1A1A1A" stroke-width="2"/>
+<text x="1005.0" y="622" font-size="22" fill="#1A1A1A" text-anchor="middle">0</text>
+<line x1="1086.2" y1="588" x2="1086.2" y2="596" stroke="#1A1A1A" stroke-width="2"/>
+<text x="1086.2" y="622" font-size="22" fill="#1A1A1A" text-anchor="middle">2</text>
+<line x1="1167.5" y1="588" x2="1167.5" y2="596" stroke="#1A1A1A" stroke-width="2"/>
+<text x="1167.5" y="622" font-size="22" fill="#1A1A1A" text-anchor="middle">4</text>
+<line x1="1248.8" y1="588" x2="1248.8" y2="596" stroke="#1A1A1A" stroke-width="2"/>
+<text x="1248.8" y="622" font-size="22" fill="#1A1A1A" text-anchor="middle">6</text>
+<line x1="1330.0" y1="588" x2="1330.0" y2="596" stroke="#1A1A1A" stroke-width="2"/>
+<text x="1330.0" y="622" font-size="22" fill="#1A1A1A" text-anchor="middle">8</text>
+</svg>
+</div>
+<p class="note">Mean AIPW score within each subgroup (lasso, Set 3); orange line: overall −1.59 pp. Equal p: robust test that a variable’s subgroup effects are equal, Holm-adjusted for six tests. Consciousness, unadjusted: p = 0.04.</p>
+<aside>How: each patient's cross-fitted AIPW score from the previous slides is a noisy estimate of their own effect. Averaging it within a subgroup gives that subgroup's effect, with SE = sd / √n. We use the lasso scores on Set 3: Set 3 includes every subgroup variable, and lasso fits the outcome best (tied with logit) and correctly estimates a 0.5 propensity for everyone. The six subgroup variables were chosen before looking at results.
+
+How to read it: don't compare which subgroups are significant. A subgroup whose CI excludes zero next to one whose CI doesn't is not evidence that their effects differ. The right column tests that directly: are all of a variable's subgroup effects equal? Six variables means six tests, so we Holm-adjust.
+
+Consciousness is the one signal. Fully alert patients: −2.15 pp (95% CI −3.63 to −0.67). Drowsy or unconscious: +0.25 pp (−1.53 to 2.02). Unadjusted p = 0.04, and 0.02 to 0.04 with every learner, so it isn't an artifact of the ML method. Death alone shows the same pattern (alert −1.85, drowsy +1.70; p = 0.02). But after correcting for six tests p = 0.25, so we treat it as a hypothesis, not a finding.
+
+Why it matters: drowsy or unconscious patients have the worst prognosis. 89% of them are dead or dependent at six months without aspirin, versus 56% of alert patients. That matches the earlier hint that patients with a poor prognosis benefit less, and it motivates the prognosis index next, which combines all the covariates into one risk score instead of testing one variable at a time. Consciousness is also a sign a clinician can observe at admission.
+
+Everything else is consistent with one common effect. Age: 65 to 74 benefit most (−3.06) and 85+ least (+0.53), but p = 0.25 before correction. Sex: men −2.33, women −0.75, p = 0.20. Atrial fibrillation and stroke subtype: p = 0.99 and 0.90. Oceania's +2.23 comes from only 1,016 patients, with a CI from −3.1 to +7.5.
+
+Power: subgroup SEs are 0.7 to 2.7 pp, so only large differences are detectable. The prompt says a finding of no detectable heterogeneity is acceptable.</aside>
+</section>
+
 </body>
 </html>
