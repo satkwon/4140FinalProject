@@ -26,12 +26,8 @@ Does assigning aspirin to acute stroke patients reduce death or dependence at si
 │   ├── figures/                 # Generated plots (git-ignored)
 │   └── tables/                  # Generated tables (git-ignored)
 ├── presentation/
-│   ├── deck/                    # Slide sources (deck.json, deck.css, slides/*.html)
-│   ├── build.py                 # Stitches the earlier HTML deck into slides.html
-│   ├── make_subgroup_figure.py  # Draws the subgroup forest plot (SVG) into its slide
 │   ├── make_pptx_charts.py      # Draws the charts in the PowerPoint deck (pptx_charts/)
 │   ├── Does Aspirin Help After a Stroke, and for Whom.pptx  # Final presentation deck
-│   ├── slides.html              # Earlier HTML deck (superseded by the .pptx)
 │   └── pptx_charts/             # Charts used in the .pptx deck
 └── reports/
     └── progress_report.md       # Running write-up of methods and results
@@ -49,7 +45,6 @@ Rscript code/04_ipw_dml.R               # -> output/tables/ipw_dml.{csv,md}, out
 Rscript code/05_subgroups.R             # -> output/tables/subgroups.{csv,md}, output/figures/subgroups.png
 Rscript code/06_prognosis.R             # -> output/tables/prognosis{,_tests}.csv, prognosis.md (~1 min)
 python3 presentation/make_pptx_charts.py      # -> presentation/pptx_charts/*.png, the charts in the .pptx deck
-python3 presentation/make_subgroup_figure.py  # redraws the forest plot on the subgroup slide
 ```
 
 Step 2 needs the `sandwich` package. Step 4 needs `glmnet`, `ranger`, `xgboost`, `DoubleML`, `mlr3`, `mlr3learners` and `data.table`. The cleaning step uses base R only. Run `QUICK=1 Rscript code/04_ipw_dml.R` for a one-minute smoke test of Step 4.
