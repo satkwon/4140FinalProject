@@ -113,7 +113,7 @@
 </svg>
 </div>
 <p class="note">Mean AIPW score within each subgroup (lasso, Set 3); orange line: overall −1.59 pp. Equal p: robust test that a variable’s subgroup effects are equal, Holm-adjusted for six tests. Consciousness, unadjusted: p = 0.04.</p>
-<aside>How: each patient's cross-fitted AIPW score from the previous slides is a noisy estimate of their own effect. Averaging it within a subgroup gives that subgroup's effect, with SE = sd / √n. We use the lasso scores on Set 3: Set 3 includes every subgroup variable, and lasso fits the outcome best (tied with logit) and correctly estimates a 0.5 propensity for everyone. The six subgroup variables were chosen before looking at results.
+<aside>How: each patient's cross-fitted AIPW score from the previous slides is a noisy estimate of their own effect. Averaging it within a subgroup gives that subgroup's effect, with SE = sd / √n. We use the lasso scores on Set 3: Set 3 includes every subgroup variable, and lasso fits the outcome best (tied with logit) with stable propensity scores, all close to 0.5. The six subgroup variables were chosen before looking at results.
 
 How to read it: don't compare which subgroups are significant. A subgroup whose CI excludes zero next to one whose CI doesn't is not evidence that their effects differ. The right column tests that directly: are all of a variable's subgroup effects equal? Six variables means six tests, so we Holm-adjust.
 

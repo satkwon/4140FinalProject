@@ -3,7 +3,7 @@
 <div class="cols">
 <div class="col">
 <ul class="list">
-<li><b>Random assignment:</b> (Y(1), Y(0)) ⟂ D, so the control arm is a valid counterfactual. No unconfoundedness assumption beyond the design.</li>
+<li><b>Random assignment:</b> aspirin was randomized, but the mechanism (possibly minimization on prognostic factors) is not in our data. We assume (Y(1), Y(0)) ⟂ D | X, adjust for X and estimate the propensity score.</li>
 <li><b>Estimand:</b> the effect of being assigned aspirin. We do not observe whether patients took it, so this is a conservative estimate of the effect of taking it.</li>
 <li><b>Balance:</b> largest |SMD| across all 42 covariate columns is 0.021; none exceed 0.1.</li>
 </ul>
@@ -23,7 +23,9 @@
 <p class="note">SMD: difference in means divided by the pooled standard deviation. Full table for all 42 columns in output/tables/balance.csv.</p>
 </div>
 </div>
-<aside>Because aspirin was randomly assigned, assignment is independent of potential outcomes. A simple comparison of the two arms is therefore an unbiased estimate of the average effect of assignment.
+<aside>Aspirin was randomly assigned, so assignment is unrelated to patients' potential outcomes. But our data don't document how: the IST randomized by phone through a central computer and, as we understand it, used minimization, which tilts each assignment toward balancing the arms on prognostic factors such as consciousness and delay (check against the 1997 Lancet paper). So we don't treat the propensity score as known. We assume assignment is as good as random given the baseline covariates, (Y(1), Y(0)) ⟂ D | X, which covers minimization as long as its factors are among our covariates. That is why we adjust for covariates and estimate the propensity score.
+
+The data support near-random assignment: 49.99% were assigned aspirin, the estimated propensity scores are all close to 0.5, and the difference in means agrees with every adjusted estimate.
 
 The table is the check that randomization worked in this sample. Every standardized difference is tiny; the conventional red flag is 0.1, and our largest, for atrial fibrillation, is 0.021.
 

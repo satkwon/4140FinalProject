@@ -21,7 +21,7 @@ The third, (C) homogeneous vs heterogeneous model, is CRA vs IRA on slide 5; AIP
 
 Precision: SEs of 0.62 to 0.65 are 10 to 14% below difference in means, about the same as IRA. Flexible learners found no nonlinear structure the linear model missed: on Set 3 the out-of-sample R² for the outcome is 0.253 for logit and lasso, 0.251 for boosting and 0.242 for random forest. The relationship is close to linear on the logit scale.
 
-Propensity scores: lasso shrinks the estimated score to 0.50 for everyone, which is the truth in this trial. Random forest and boosting produce scores from about 0.25 to 0.77 by fitting noise, but the estimates barely move, because the AIPW score is insensitive to errors in the propensity score when the outcome model is good. No score is near 0 or 1, so overlap is not a concern (figure: output/figures/propensity_overlap.png).
+Propensity scores: the assignment mechanism isn't in our data, so we estimate them. Lasso finds no covariate that predicts assignment and puts every patient at 0.50, consistent with near-random assignment. Random forest and boosting produce scores from about 0.25 to 0.77, most likely by fitting noise, but the estimates barely move, because the AIPW score is insensitive to errors in the propensity score when the outcome model is good. No score is near 0 or 1, so overlap is not a concern (figure: output/figures/propensity_overlap.png).
 
 IPW with a logit propensity score gives −1.71, −1.72 and −1.53, with a conservative SE of 0.71.
 

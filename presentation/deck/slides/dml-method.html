@@ -24,7 +24,7 @@
 </div>
 <aside>Why DML: with 20 covariates, the possible interactions and functional forms are too many to specify by hand. DML estimates the covariate relationships with machine learning, then plugs them into a score that is insensitive to small errors in those estimates (Chernozhukov et al. 2018).
 
-The AIPW score is the doubly robust estimator from Note 6 and Lab 7. It starts from the outcome-model prediction of each patient's effect, ĝ₁ − ĝ₀, then corrects it with the weighted prediction errors. It stays consistent if either the outcome models or the propensity score is right; here the propensity score is known to be 0.5 by design.
+The AIPW score is the doubly robust estimator from Note 6 and Lab 7. It starts from the outcome-model prediction of each patient's effect, ĝ₁ − ĝ₀, then corrects it with the weighted prediction errors. It stays consistent if either the outcome models or the propensity score is right. That protection matters here: the randomization mechanism isn't documented in our data, so the propensity score has to be estimated.
 
 It fits separate outcome models in each arm, so like IRA it allows a heterogeneous effect. The homogeneous vs heterogeneous comparison is CRA vs IRA on the previous slide.
 

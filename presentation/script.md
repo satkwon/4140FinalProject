@@ -44,7 +44,7 @@ Suggested timing: slide 1 (0:30), slide 2 (1:30), slide 3 (2:30), slide 4 (2:00)
 
 ### Slide 4: Randomization identifies the intention-to-treat effect (2:00)
 
-> Our identification strategy is the trial's randomization. Because aspirin was randomly assigned, assignment is independent of potential outcomes, so the control arm tells us what would have happened to the aspirin arm without aspirin. We don't need any unconfoundedness assumption beyond the design.
+> Our identification strategy is the trial's randomization. Because aspirin was randomly assigned, assignment is independent of potential outcomes, so the control arm tells us what would have happened to the aspirin arm without aspirin. One caveat: our data don't document how patients were randomized. The trial may have used minimization, which tilts assignments to balance the arms on prognostic factors. So we don't treat the propensity score as known: we assume assignment is as good as random given the baseline covariates, adjust for them, and estimate the propensity score.
 >
 > The estimand is the intention-to-treat effect, the effect of being assigned aspirin. Our data don't record whether patients actually took it after assignment, so we can't estimate the effect of taking it. If some assigned patients didn't take aspirin, or some controls did, the ITT effect understates the effect of actually taking it. ITT is also the policy-relevant effect of a decision to offer aspirin.
 >
@@ -58,7 +58,7 @@ Suggested timing: slide 1 (0:30), slide 2 (1:30), slide 3 (2:30), slide 4 (2:00)
 >
 > We use two kinds of regression adjustment. CRA, the even columns, regresses the outcome on treatment and the controls. It forces a single slope on each covariate in both arms, which implicitly assumes the treatment effect is the same for everyone. Freedman (2008) showed that when effects are heterogeneous, CRA can actually be less precise than the difference in means.
 >
-> IRA, the odd columns from 3 to 7, is our main estimator, following Lin (2013). We also interact treatment with the demeaned covariates. That's equivalent to fitting a separate regression in each arm. Demeaning makes the coefficient on treatment the average treatment effect, and with robust standard errors IRA is asymptotically never less precise than the difference in means.
+> IRA, the odd columns from 3 to 7, is our main estimator, as in Lab 2. We also interact treatment with the demeaned covariates. That's equivalent to fitting a separate regression in each arm. Demeaning makes the coefficient on treatment the average treatment effect, and with robust standard errors IRA is asymptotically never less precise than the difference in means.
 >
 > Two takeaways. First, the estimate is stable, between −1.5 and −1.7 points, whether we use no controls or 38. That's what randomization predicts. Second, CRA and IRA give essentially identical answers, and the joint tests that all interactions are zero don't reject at 5%: p is 0.26, 0.61 and 0.07. So we don't see the effect varying linearly with these covariates. That's not the end of the heterogeneity question, which is what the rest of the project is about. In the footnote, death alone shows a similar reduction of about 1.2 to 1.3 points.
 
@@ -114,9 +114,9 @@ Suggested timing: slide 1 (0:30), slide 2 (1:30), slide 3 (2:30), slide 4 (2:00)
 | Categorical coding | One-hot dummies; most common level as baseline in regressions (alert, PACS, CT without infarct, Europe) | Avoids collinearity with the intercept; "vs typical patient" reading | Any other baseline | No effect on the treatment coefficient |
 | Continuous covariates | Age, delay, systolic BP entered linearly | Simple, transparent baseline | Splines, polynomials | DML will allow flexible forms |
 | Control sets | Nested, pre-specified: Set 1 (10 regressors), Set 2 (15), Set 3 (38) | Shows robustness to adding controls without a specification search | Pick one set | Estimates −1.53 to −1.72 |
-| Main estimator | IRA (Lin 2013) | Asymptotically never less precise than DIM; valid under heterogeneous effects; interactions show heterogeneity | CRA; DIM | CRA ≈ IRA here |
+| Main estimator | IRA (Lab 2) | Asymptotically never less precise than DIM; valid under heterogeneous effects; interactions show heterogeneity | CRA; DIM | CRA ≈ IRA here |
 | Model for binary outcome | Linear probability model (OLS) | Coefficient on D is the risk difference, the clinically interpretable ATE; consistent under randomization even if the linear model is wrong | Logit/probit (odds ratios, non-collapsible) | Keeps a single, clear estimand |
-| Standard errors | HC2 robust | For the DIM regression HC2 equals the Neyman variance estimator; Lin (2013) recommends it | HC1, HC3, classical | Differences are tiny at n = 18,301 |
+| Standard errors | HC2 robust | For the DIM regression HC2 equals the Neyman variance estimator | HC1, HC3, classical | Differences are tiny at n = 18,301 |
 | Clustering | None | Randomization was at the patient level, and the data have no hospital ID | Cluster by hospital or region | Not needed for an individually randomized design |
 | Balance metric | Standardized mean difference, 0.1 threshold | Measures magnitude, not significance; t-tests in a large RCT flag trivial differences | t-tests, joint F-test | Max 0.021 |
 | Estimand | ITT | Compliance after assignment not observed | Treatment-on-treated / LATE (needs compliance data) | ITT is conservative for the effect of taking aspirin |
@@ -166,7 +166,7 @@ We were given part of the IST dataset, so some patients are not in our extract, 
 ### Identification
 
 **What exactly is your identifying assumption?**
-Random assignment: (Y(1), Y(0)) ⟂ D. It holds by design. We also assume SUTVA: one patient's assignment doesn't affect another patient's outcome, which is reasonable for an individual drug treatment.
+Assignment is as good as random given the baseline covariates: (Y(1), Y(0)) ⟂ D | X. Aspirin was randomized, but the mechanism isn't documented in our data and may have depended on prognostic factors through minimization, so we condition on X rather than claim unconditional independence. We also assume SUTVA: one patient's assignment doesn't affect another patient's outcome, which is reasonable for an individual drug treatment.
 
 **Why ITT and not the effect of actually taking aspirin?**
 We don't observe adherence after assignment. `RASP3` is aspirin before randomization, not compliance. Estimating the effect of taking aspirin would need compliance data, for example to use assignment as an instrument. ITT is also the effect of the policy decision a clinician actually makes, offering aspirin.
@@ -195,13 +195,13 @@ CRA: Y = α + τD + X′β + ε. One slope per covariate for both arms, which im
 With interactions, the coefficient on D is the effect at X̃ = 0. Demeaning puts X̃ = 0 at the sample average, so τ is the average treatment effect. Without demeaning, τ would be the effect for a patient with age 0 and blood pressure 0.
 
 **Why is IRA better than CRA?**
-Freedman (2008) showed that under heterogeneous effects CRA can be less precise than the difference in means and has a small finite-sample bias. Lin (2013) showed that IRA with robust standard errors is asymptotically never less precise than the difference in means, whether effects are heterogeneous or not.
+Freedman (2008) showed that under heterogeneous effects CRA can be less precise than the difference in means and has a small finite-sample bias. IRA with robust standard errors is asymptotically never less precise than the difference in means, whether effects are heterogeneous or not. Lab 2's simulation shows both points.
 
 **Then why are CRA and IRA identical in your table?**
-Two reasons. The arms are almost exactly equal in size (9,148 vs 9,153), and Lin shows that with equal arms CRA's precision problem largely disappears. And the interactions are small, as the joint tests show.
+Two reasons. The arms are almost exactly equal in size (9,148 vs 9,153), and with equal arms CRA's precision problem largely disappears. And the interactions are small, as the joint tests show.
 
 **Isn't the IRA standard error wrong because you estimated the covariate means?**
-The robust standard error treats the sample means as fixed. Lin (2013) shows the sandwich estimator is still consistent or conservative for IRA, so inference is valid.
+The robust standard error treats the sample means as fixed. The sandwich estimator is still consistent or conservative for IRA, so inference is valid.
 
 **Why a linear probability model for a binary outcome?**
 We want the risk difference, the change in probability, which is the clinically interpretable average effect. Under randomization, OLS on D alone is exactly the difference in means, and the adjusted estimators are consistent for the ATE even if the linear model is wrong. Regression is just a tool for precision here, not a model we need to be true. Predicted probabilities outside 0 to 1 don't matter because we only interpret the treatment coefficient.
@@ -210,7 +210,7 @@ We want the risk difference, the change in probability, which is the clinically 
 A logit gives an odds ratio, and odds ratios are non-collapsible: the adjusted odds ratio is a different estimand from the unadjusted one even with perfect balance. That would make the comparison across columns misleading. Average marginal effects from a logit would be an alternative for the same risk difference.
 
 **Why HC2?**
-For the regression of Y on D alone, HC2 exactly reproduces the Neyman variance estimator for a randomized experiment, and Lin (2013) recommends it for regression adjustment. With 18,301 observations, HC1, HC2 and HC3 give essentially the same answer.
+For the regression of Y on D alone, HC2 exactly reproduces the Neyman variance estimator for a randomized experiment. With 18,301 observations, HC1, HC2 and HC3 give essentially the same answer.
 
 **Why not cluster standard errors by hospital?**
 Clustering is needed when treatment is assigned in clusters. Here assignment was at the patient level, so design-based inference doesn't require it (Abadie, Athey, Imbens and Wooldridge 2023). Our extract also has no hospital ID.
@@ -219,7 +219,7 @@ Clustering is needed when treatment is assigned in clusters. Here assignment was
 Each categorical variable drops one baseline level to avoid collinearity with the intercept: consciousness, stroke subtype, CT status and region. That removes 2, 3 and 4 columns from the three sets.
 
 **Aren't 38 controls plus 38 interactions too many?**
-That's 77 parameters for 18,301 patients, about 238 observations per parameter, well within the range where Lin's asymptotics apply. The standard error falls rather than rises, which is the practical check.
+That's 77 parameters for 18,301 patients, about 238 observations per parameter, well within the range where the large-sample results apply. The standard error falls rather than rises, which is the practical check.
 
 **Why does the estimate move from −1.72 (Set 2) to −1.53 (Set 3)?**
 The change is 0.2 points against a standard error of about 0.6, so it's well within noise. Adjustment corrects small chance imbalances, and different sets correct slightly different ones. For example, the aspirin arm has slightly more atrial fibrillation (17.6% vs 16.8%), a risk factor, so adjusting for it makes aspirin look slightly better.
@@ -232,8 +232,14 @@ It's suggestive at most. It jointly tests 38 interactions, it's one of several t
 
 ### Machine learning (slides 6 and 7)
 
-**Why use DML in a randomized trial where the propensity score is known?**
-The propensity score is known (about 0.5), so DML's main gain is in the outcome models. Flexible learners can capture nonlinearities and interactions that our linear IRA misses, which could reduce the standard error further. It also answers the prompt's question about robustness to the choice of ML method. In our data it gave no extra precision: SEs of 0.62 to 0.65, the same as IRA.
+**Isn't the propensity score known in a randomized trial?**
+Not here. The data don't document how patients were randomized, and the IST may have used minimization, which makes the chance of assignment depend on prognostic factors and on earlier patients. So we estimate it. The estimates are all close to 0.5 (49.99% were assigned aspirin), and covariates are balanced, which is evidence of near-random assignment, not knowledge of the design. This is also why the doubly robust AIPW score is useful: it stays consistent if either the propensity model or the outcome model is right.
+
+**What if assignment did depend on covariates through minimization?**
+Then assignment is random given those covariates, which is unconfoundedness given X (Note 2). Our control sets include the likely minimization factors (consciousness, delay, age, sex, stroke type), so the adjusted estimates remain valid. The difference in means agrees with every adjusted estimate, so any dependence is weak.
+
+**Why use DML in a randomized trial?**
+The estimated propensity scores are close to 0.5, so DML's main gain is in the outcome models. Flexible learners can capture nonlinearities and interactions that our linear IRA misses, which could reduce the standard error further. It also answers the prompt's question about robustness to the choice of ML method. In our data it gave no extra precision: SEs of 0.62 to 0.65, the same as IRA.
 
 **What is cross-fitting and why do you need it?**
 We split patients into 5 folds, fit every prediction model on 4 folds, and predict the 5th, rotating through all five. Each patient's predictions come from models that never saw that patient's outcome. Without it, a flexible learner like a random forest can partly memorize each patient's outcome, and that overfitting leaks into the treatment effect estimate.
@@ -251,7 +257,7 @@ It's CRA vs IRA on slide 5, the course's homogeneous and heterogeneous treatment
 On Set 3 the out-of-sample R² for the outcome is 0.253 for logit and lasso, 0.251 for boosting and 0.242 for random forest. The relationship is close to linear on the logit scale, which is why ML doesn't beat regression adjustment.
 
 **Your random forest and boosting propensity scores range from about 0.25 to 0.77. Isn't that a problem?**
-The true propensity is 0.5 for everyone, so those learners are fitting noise. Lasso correctly shrinks every score to 0.50. The estimates barely move because the AIPW score is insensitive to propensity-score errors when the outcome model is good, and no score is near 0 or 1, so the 0.01 trimming never binds. The overlap figure is `output/figures/propensity_overlap.png`.
+Lasso finds no covariate that predicts assignment and puts everyone at 0.50, and logit stays between 0.35 and 0.63. Random forest and boosting most likely fit noise, since flexible learners find spurious patterns in 18,000 patients. The estimates barely move because the AIPW score is insensitive to propensity-score errors when the outcome model is good, and no score is near 0 or 1, so the 0.01 trimming never binds. The overlap figure is `output/figures/propensity_overlap.png`.
 
 **What about IPW?**
 Hajek IPW with a logit propensity score gives −1.71, −1.72 and −1.53 on Sets 1 to 3. Its SE (0.71) treats the propensity score as known, which is conservative; with an estimated score the true SE is somewhat smaller (Hirano, Imbens and Ridder 2003).
@@ -279,7 +285,7 @@ It matters. If aspirin had the same relative effect for everyone, high-risk pati
 Each patient's cross-fitted AIPW score ψᵢ has expected value equal to their conditional treatment effect τ(Xᵢ). So the average of ψ over a subgroup estimates that subgroup's ATE, with SE = sd(ψ) / √n. Each patient's score is averaged over the 5 random splits first.
 
 **Why lasso on Set 3 for the subgroups?**
-Set 3 contains every subgroup variable, so the outcome models adjust for them. Lasso ties logit for the best out-of-fold fit and correctly estimates a 0.5 propensity for everyone. We fixed that choice before looking at subgroup results, and report the other learners as a check: the consciousness p-value is 0.02 to 0.04 with all four.
+Set 3 contains every subgroup variable, so the outcome models adjust for them. Lasso ties logit for the best out-of-fold fit, with stable propensity scores all close to 0.5. We fixed that choice before looking at subgroup results, and report the other learners as a check: the consciousness p-value is 0.02 to 0.04 with all four.
 
 **How did you avoid finding false subgroup effects?**
 The six variables were pre-specified in the cleaning script. We report all of them, test whether effects differ across a variable's levels instead of whether each subgroup is individually significant, and Holm-adjust for the six tests.
@@ -356,6 +362,7 @@ The index should measure risk without aspirin. Fitting on controls predicts each
 - **Death only is borderline.** The unadjusted CI upper bound is −0.00. The regression-adjusted estimates are significant, but the DML estimates with Set 3 (about −1.0, SE 0.54 to 0.56) have CIs that just include zero. Lead with the composite outcome.
 - **Sample extract.** We have 18,301 of nearly 20,000 enrolled patients and don't know exactly why the rest are missing.
 - **No compliance data,** so we can only estimate ITT.
+- **The randomization mechanism isn't documented in our data.** We estimate the propensity score and assume assignment is random given the covariates. Check the 1997 Lancet paper for whether the IST used minimization, and on which factors, before stating it.
 - **Limited power for heterogeneity.** Differences smaller than about 3.6 points between halves of the sample are hard to detect.
 - **The consciousness result doesn't survive multiple-testing correction** (p = 0.04 unadjusted, 0.25 Holm). Present it as a hypothesis that motivates the prognosis index, not as a finding.
 - **Trial design details** (heparin factorial, blinding) are from our understanding of the IST and should be checked against the original paper before stating them firmly.
@@ -369,4 +376,3 @@ The index should measure risk without aspirin. Fitting on controls predicts each
 - Freedman, D. (2008). On regression adjustments to experimental data. *Advances in Applied Mathematics*.
 - Hirano, K., Imbens, G. and Ridder, G. (2003). Efficient estimation of average treatment effects using the estimated propensity score. *Econometrica*.
 - International Stroke Trial Collaborative Group (1997). The International Stroke Trial (IST). *The Lancet*.
-- Lin, W. (2013). Agnostic notes on regression adjustments to experimental data: reexamining Freedman's critique. *Annals of Applied Statistics*.

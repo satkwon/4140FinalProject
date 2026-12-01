@@ -24,8 +24,8 @@ S3 <- c(S2, grep("^RDEF[0-9]_[YC]$", names(df), value = TRUE), grp("REGION"))
 sets <- list("Set 1" = S1, "Set 2" = S2, "Set 3" = S3)
 
 # ---- estimators --------------------------------------------------------------
-# All SEs are heteroskedasticity-robust (HC2, as recommended by Lin 2013 for
-# regression adjustment in randomized experiments).
+# All SEs are heteroskedasticity-robust (HC2; for the difference in means it
+# equals the Neyman variance estimator for a randomized experiment).
 robust_se <- function(fit, term) sqrt(vcovHC(fit, type = "HC2")[term, term])
 
 est_dim <- function(y) {
@@ -40,7 +40,7 @@ est_cra <- function(y, X) {
   c(est = coef(fit)[["D"]], se = robust_se(fit, "D"), k = length(X), p_int = NA)
 }
 
-# IRA (Lin 2013): Y ~ D + Xc + D:Xc, with Xc = X demeaned at the full-sample
+# IRA (as in Lab 2): Y ~ D + Xc + D:Xc, with Xc = X demeaned at the full-sample
 # mean. Demeaning makes the coefficient on D the average treatment effect.
 # Also returns a robust Wald test that all D:Xc interactions are zero, i.e. that
 # the treatment effect does not vary with the covariates.
