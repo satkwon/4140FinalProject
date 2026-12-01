@@ -263,7 +263,8 @@ invisible(dev.off())
 
 # ---- figure 2: overlap check, cross-fitted propensity scores by arm ----------
 # Lab 5 / Note 4: compare the distribution of estimated propensity scores in the
-# two arms. In this trial the true score is 0.5 for everyone.
+# two arms. The assignment mechanism is not documented in our data, so the
+# score is estimated; scores near 0.5 everywhere indicate near-random assignment.
 s_last <- names(sets)[length(sets)]
 png("output/figures/propensity_overlap.png", width = 2000, height = 1400, res = 220)
 par(mfrow = c(2, 2), mar = c(4, 4, 2.5, 1))

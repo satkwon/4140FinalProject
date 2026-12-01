@@ -25,9 +25,9 @@ sc <- readRDS("output/aipw_scores.rds")
 outcomes <- c("Death or dependence" = "Y_dead_dep", "Death only" = "Y_dead")
 
 # ---- main specification (fixed before looking at subgroup results) -----------
-# Set 3, because it contains every subgroup variable. Lasso, because it is within
-# 0.001 of the best out-of-fold Brier score and its propensity scores correctly
-# collapse to the design value of 0.5 (output/figures/propensity_overlap.png).
+# Set 3, because it contains every subgroup variable. Lasso, because it ties for
+# the best out-of-fold Brier score and its estimated propensity scores are stable,
+# all close to 0.5 (output/figures/propensity_overlap.png).
 # The other three learners are reported as a robustness check.
 MAIN_SET <- if ("Set 3" %in% names(sc$scores[[1]])) "Set 3" else names(sc$scores[[1]])[1]
 MAIN_LEARNER <- "Lasso"

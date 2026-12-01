@@ -10,7 +10,7 @@
 <tr><td>Controls</td><td>None</td><td>Set 1</td><td>Set 1</td><td>Set 2</td><td>Set 2</td><td>Set 3</td><td>Set 3</td></tr>
 </table>
 
-<p class="note">Outcome: death or dependence at six months, in percentage points; robust (HC2) SEs in parentheses; N = 18,301. Death alone: −1.2 to −1.3 pp across specifications. IRA interacts treatment with demeaned controls (Lin 2013); “Interactions p” is a robust Wald test that all interactions are zero. Set 1: age, sex, BP, atrial fibrillation, consciousness, stroke subtype. Set 2: + delay, symptoms on waking, prior aspirin, CT. Set 3: + neurological deficits, region.</p>
+<p class="note">Outcome: death or dependence at six months, in percentage points; robust (HC2) SEs in parentheses; N = 18,301. Death alone: −1.2 to −1.3 pp across specifications. IRA interacts treatment with demeaned controls (Lab 2); “Interactions p” is a robust Wald test that all interactions are zero. Set 1: age, sex, BP, atrial fibrillation, consciousness, stroke subtype. Set 2: + delay, symptoms on waking, prior aspirin, CT. Set 3: + neurological deficits, region.</p>
 
 <aside>Read across the columns: the aspirin coefficient barely moves, from −1.62 with no controls to between −1.53 and −1.72 with up to 38 controls. That is what randomization predicts. Every 95% CI for the primary outcome excludes zero.
 
@@ -18,7 +18,7 @@ Why adjust in an RCT? Difference in means is already unbiased. Covariates like a
 
 CRA (columns 2, 4, 6): Y on D and X. One slope for both arms, so it assumes the same effect for everyone. Freedman (2008): under heterogeneous effects CRA can be less precise than difference in means.
 
-IRA (columns 3, 5, 7), our main estimator: Y on D, demeaned X, and D times demeaned X. Separate slopes per arm; demeaning makes the coefficient on D the average treatment effect. With robust SEs it is asymptotically never less precise than difference in means (Lin 2013).
+IRA (columns 3, 5, 7), our main estimator: Y on D, demeaned X, and D times demeaned X. Separate slopes per arm; demeaning makes the coefficient on D the average treatment effect. With robust SEs it is asymptotically never less precise than difference in means (Lab 2).
 
 Interactions p: joint test that the effect does not vary linearly with the covariates. None reject at 5%. CRA and IRA agree because the arms are nearly equal in size (9,148 vs 9,153) and the interactions are small.
 

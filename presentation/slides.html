@@ -154,7 +154,7 @@ All covariates are measured before randomization, so none can be affected by tre
 <div class="cols">
 <div class="col">
 <ul class="list">
-<li><b>Random assignment:</b> (Y(1), Y(0)) ⟂ D, so the control arm is a valid counterfactual. No unconfoundedness assumption beyond the design.</li>
+<li><b>Random assignment:</b> aspirin was randomized, but the mechanism (possibly minimization on prognostic factors) is not in our data. We assume (Y(1), Y(0)) ⟂ D | X, adjust for X and estimate the propensity score.</li>
 <li><b>Estimand:</b> the effect of being assigned aspirin. We do not observe whether patients took it, so this is a conservative estimate of the effect of taking it.</li>
 <li><b>Balance:</b> largest |SMD| across all 42 covariate columns is 0.021; none exceed 0.1.</li>
 </ul>
@@ -174,7 +174,9 @@ All covariates are measured before randomization, so none can be affected by tre
 <p class="note">SMD: difference in means divided by the pooled standard deviation. Full table for all 42 columns in output/tables/balance.csv.</p>
 </div>
 </div>
-<aside>Because aspirin was randomly assigned, assignment is independent of potential outcomes. A simple comparison of the two arms is therefore an unbiased estimate of the average effect of assignment.
+<aside>Aspirin was randomly assigned, so assignment is unrelated to patients' potential outcomes. But our data don't document how: the IST randomized by phone through a central computer and, as we understand it, used minimization, which tilts each assignment toward balancing the arms on prognostic factors such as consciousness and delay (check against the 1997 Lancet paper). So we don't treat the propensity score as known. We assume assignment is as good as random given the baseline covariates, (Y(1), Y(0)) ⟂ D | X, which covers minimization as long as its factors are among our covariates. That is why we adjust for covariates and estimate the propensity score.
+
+The data support near-random assignment: 49.99% were assigned aspirin, the estimated propensity scores are all close to 0.5, and the difference in means agrees with every adjusted estimate.
 
 The table is the check that randomization worked in this sample. Every standardized difference is tiny; the conventional red flag is 0.1, and our largest, for atrial fibrillation, is 0.021.
 
@@ -193,7 +195,7 @@ Intention-to-treat: we estimate the effect of being assigned aspirin, not of tak
 <tr><td>Controls</td><td>None</td><td>Set 1</td><td>Set 1</td><td>Set 2</td><td>Set 2</td><td>Set 3</td><td>Set 3</td></tr>
 </table>
 
-<p class="note">Outcome: death or dependence at six months, in percentage points; robust (HC2) SEs in parentheses; N = 18,301. Death alone: −1.2 to −1.3 pp across specifications. IRA interacts treatment with demeaned controls (Lin 2013); “Interactions p” is a robust Wald test that all interactions are zero. Set 1: age, sex, BP, atrial fibrillation, consciousness, stroke subtype. Set 2: + delay, symptoms on waking, prior aspirin, CT. Set 3: + neurological deficits, region.</p>
+<p class="note">Outcome: death or dependence at six months, in percentage points; robust (HC2) SEs in parentheses; N = 18,301. Death alone: −1.2 to −1.3 pp across specifications. IRA interacts treatment with demeaned controls (Lab 2); “Interactions p” is a robust Wald test that all interactions are zero. Set 1: age, sex, BP, atrial fibrillation, consciousness, stroke subtype. Set 2: + delay, symptoms on waking, prior aspirin, CT. Set 3: + neurological deficits, region.</p>
 
 <aside>Read across the columns: the aspirin coefficient barely moves, from −1.62 with no controls to between −1.53 and −1.72 with up to 38 controls. That is what randomization predicts. Every 95% CI for the primary outcome excludes zero.
 
@@ -201,7 +203,7 @@ Why adjust in an RCT? Difference in means is already unbiased. Covariates like a
 
 CRA (columns 2, 4, 6): Y on D and X. One slope for both arms, so it assumes the same effect for everyone. Freedman (2008): under heterogeneous effects CRA can be less precise than difference in means.
 
-IRA (columns 3, 5, 7), our main estimator: Y on D, demeaned X, and D times demeaned X. Separate slopes per arm; demeaning makes the coefficient on D the average treatment effect. With robust SEs it is asymptotically never less precise than difference in means (Lin 2013).
+IRA (columns 3, 5, 7), our main estimator: Y on D, demeaned X, and D times demeaned X. Separate slopes per arm; demeaning makes the coefficient on D the average treatment effect. With robust SEs it is asymptotically never less precise than difference in means (Lab 2).
 
 Interactions p: joint test that the effect does not vary linearly with the covariates. None reject at 5%. CRA and IRA agree because the arms are nearly equal in size (9,148 vs 9,153) and the interactions are small.
 
@@ -236,7 +238,7 @@ If asked about death alone (a harder, objectively measured outcome that is part 
 </div>
 <aside>Why DML: with 20 covariates, the possible interactions and functional forms are too many to specify by hand. DML estimates the covariate relationships with machine learning, then plugs them into a score that is insensitive to small errors in those estimates (Chernozhukov et al. 2018).
 
-The AIPW score is the doubly robust estimator from Note 6 and Lab 7. It starts from the outcome-model prediction of each patient's effect, ĝ₁ − ĝ₀, then corrects it with the weighted prediction errors. It stays consistent if either the outcome models or the propensity score is right; here the propensity score is known to be 0.5 by design.
+The AIPW score is the doubly robust estimator from Note 6 and Lab 7. It starts from the outcome-model prediction of each patient's effect, ĝ₁ − ĝ₀, then corrects it with the weighted prediction errors. It stays consistent if either the outcome models or the propensity score is right. That protection matters here: the randomization mechanism isn't documented in our data, so the propensity score has to be estimated.
 
 It fits separate outcome models in each arm, so like IRA it allows a heterogeneous effect. The homogeneous vs heterogeneous comparison is CRA vs IRA on the previous slide.
 
@@ -274,7 +276,7 @@ The third, (C) homogeneous vs heterogeneous model, is CRA vs IRA on slide 5; AIP
 
 Precision: SEs of 0.62 to 0.65 are 10 to 14% below difference in means, about the same as IRA. Flexible learners found no nonlinear structure the linear model missed: on Set 3 the out-of-sample R² for the outcome is 0.253 for logit and lasso, 0.251 for boosting and 0.242 for random forest. The relationship is close to linear on the logit scale.
 
-Propensity scores: lasso shrinks the estimated score to 0.50 for everyone, which is the truth in this trial. Random forest and boosting produce scores from about 0.25 to 0.77 by fitting noise, but the estimates barely move, because the AIPW score is insensitive to errors in the propensity score when the outcome model is good. No score is near 0 or 1, so overlap is not a concern (figure: output/figures/propensity_overlap.png).
+Propensity scores: the assignment mechanism isn't in our data, so we estimate them. Lasso finds no covariate that predicts assignment and puts every patient at 0.50, consistent with near-random assignment. Random forest and boosting produce scores from about 0.25 to 0.77, most likely by fitting noise, but the estimates barely move, because the AIPW score is insensitive to errors in the propensity score when the outcome model is good. No score is near 0 or 1, so overlap is not a concern (figure: output/figures/propensity_overlap.png).
 
 IPW with a logit propensity score gives −1.71, −1.72 and −1.53, with a conservative SE of 0.71.
 
@@ -396,7 +398,7 @@ Death alone: −1.0 to −1.4 pp, SE 0.54 to 0.56. With Set 3 the estimates are 
 </svg>
 </div>
 <p class="note">Mean AIPW score within each subgroup (lasso, Set 3); orange line: overall −1.59 pp. Equal p: robust test that a variable’s subgroup effects are equal, Holm-adjusted for six tests. Consciousness, unadjusted: p = 0.04.</p>
-<aside>How: each patient's cross-fitted AIPW score from the previous slides is a noisy estimate of their own effect. Averaging it within a subgroup gives that subgroup's effect, with SE = sd / √n. We use the lasso scores on Set 3: Set 3 includes every subgroup variable, and lasso fits the outcome best (tied with logit) and correctly estimates a 0.5 propensity for everyone. The six subgroup variables were chosen before looking at results.
+<aside>How: each patient's cross-fitted AIPW score from the previous slides is a noisy estimate of their own effect. Averaging it within a subgroup gives that subgroup's effect, with SE = sd / √n. We use the lasso scores on Set 3: Set 3 includes every subgroup variable, and lasso fits the outcome best (tied with logit) with stable propensity scores, all close to 0.5. The six subgroup variables were chosen before looking at results.
 
 How to read it: don't compare which subgroups are significant. A subgroup whose CI excludes zero next to one whose CI doesn't is not evidence that their effects differ. The right column tests that directly: are all of a variable's subgroup effects equal? Six variables means six tests, so we Holm-adjust.
 
