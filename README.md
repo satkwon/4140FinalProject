@@ -30,6 +30,8 @@ Does assigning aspirin to acute stroke patients reduce death or dependence at si
 │   ├── Does Aspirin Help After a Stroke, and for Whom.pptx  # Final presentation deck
 │   └── pptx_charts/             # Charts used in the .pptx deck
 └── reports/
+    ├── Final_Report.tex         # Final report (LaTeX); appendix reads code/*.R directly
+    ├── Final_Report.pdf         # Compiled report
     └── progress_report.md       # Running write-up of methods and results
 ```
 
@@ -41,13 +43,14 @@ Run all scripts from the repository root:
 Rscript code/01_clean_data.R            # data/raw -> data/processed/ist_clean2.csv
 Rscript code/02_regression_adjustment.R # -> output/tables/regression_adjustment.{csv,md}
 Rscript code/03_balance.R               # -> output/tables/balance.csv, balance_joint.csv (joint balance test)
-Rscript code/04_ipw_dml.R               # -> output/tables/ipw_dml.{csv,md}, output/aipw_scores.rds, 3 figures (~25 min)
-Rscript code/05_subgroups.R             # -> output/tables/subgroups.{csv,md}, output/figures/subgroups.png
+Rscript code/04_ipw_dml.R               # -> output/tables/ipw_dml.{csv,md}, output/aipw_scores.rds (~25 min)
+Rscript code/05_subgroups.R             # -> output/tables/subgroups.{csv,md}
 Rscript code/06_prognosis.R             # -> output/tables/prognosis{,_tests}.csv, prognosis.md (~1 min)
 python3 presentation/make_pptx_charts.py      # -> presentation/pptx_charts/*.png, the charts in the .pptx deck
+cd reports && latexmk -pdf Final_Report.tex  # -> reports/Final_Report.pdf (uses the charts above)
 ```
 
-Step 2 needs the `sandwich` package. Step 4 needs `glmnet`, `ranger`, `xgboost`, `DoubleML`, `mlr3`, `mlr3learners` and `data.table`. The cleaning step uses base R only. Run `QUICK=1 Rscript code/04_ipw_dml.R` for a one-minute smoke test of Step 4.
+Step 2 needs the `sandwich` package. Step 4 needs `glmnet`, `ranger`, `xgboost`, `DoubleML`, `mlr3`, `mlr3learners` and `data.table`. The cleaning step uses base R only.
 
 ## Key definitions
 
@@ -70,4 +73,4 @@ Identification comes from randomization, and the estimand is the intention-to-tr
 - [x] IPW and DML/AIPW (four learners, DoubleML package)
 - [x] Subgroup heterogeneity analysis (AIPW scores, equality tests, Holm adjustment)
 - [x] Prognosis index (cross-fit scoring to avoid endogenous stratification)
-- [ ] Figures and final report
+- [x] Figures and final report (`reports/Final_Report.tex`)

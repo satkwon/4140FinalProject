@@ -6,7 +6,7 @@ library(sandwich)
 
 df <- read.csv("data/processed/ist_clean2.csv", stringsAsFactors = FALSE)
 
-# ---- control sets (same definitions as code/01_clean_data.R) ----------------
+# control sets (same definitions as code/01_clean_data.R) 
 # The one-hot groups contain every level, so one reference level per group is
 # dropped to avoid perfect collinearity with the intercept. We drop the most
 # common level so each dummy reads as "vs. the typical patient".
@@ -23,9 +23,8 @@ S2 <- c(S1, "RDELAY", "RSLEEP", "RASP3", grp("CT_status"))
 S3 <- c(S2, grep("^RDEF[0-9]_[YC]$", names(df), value = TRUE), grp("REGION"))
 sets <- list("Set 1" = S1, "Set 2" = S2, "Set 3" = S3)
 
-# ---- estimators --------------------------------------------------------------
-# All SEs are heteroskedasticity-robust (HC2; for the difference in means it
-# equals the Neyman variance estimator for a randomized experiment).
+# estimators
+# All SEs are heteroskedasticity-robust
 robust_se <- function(fit, term) sqrt(vcovHC(fit, type = "HC2")[term, term])
 
 est_dim <- function(y) {
@@ -57,7 +56,7 @@ est_ira <- function(y, X) {
     p_int = pchisq(W, df = length(int), lower.tail = FALSE))
 }
 
-# ---- run ---------------------------------------------------------------------
+# run
 outcomes <- c("Death or dependence" = "Y_dead_dep", "Death only" = "Y_dead")
 rows <- list()
 for (oname in names(outcomes)) {
@@ -78,7 +77,7 @@ res$se_vs_dim <- res$se / dim_se  # < 1 means more precise than diff. in means
 dir.create("output/tables", recursive = TRUE, showWarnings = FALSE)
 write.csv(res, "output/tables/regression_adjustment.csv", row.names = FALSE)
 
-# ---- pretty print (percentage points) ---------------------------------------
+# percentage points
 pp <- function(x) sprintf("%.2f", 100 * x)
 md <- c("| Outcome | Specification | # controls | Effect (pp) | Robust SE | 95% CI | SE / SE(DIM) | Interactions p |",
         "|---|---|---|---|---|---|---|---|")
