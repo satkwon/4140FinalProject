@@ -32,7 +32,7 @@ n <- nrow(df); D <- df$D; Y <- df$Y_dead_dep
 K <- 5; Q <- 5
 N_SPLIT <- c("Logit" = 20, "Random forest" = 10)
 
-# ---- covariates: control Set 3 (same definition as code/02 and code/04) -------
+# covariates: control Set 3 
 drop_ref <- function(cols) cols[-which.max(colSums(df[cols]))]
 grp <- function(prefix) {
   cols <- grep(paste0("^", prefix, "_"), names(df), value = TRUE)
@@ -43,7 +43,7 @@ S3 <- c("AGE", "male", "RSBP", "RATRIAL", grp("RCONSC"), grp("STYPE"),
         grep("^RDEF[0-9]_[YC]$", names(df), value = TRUE), grp("REGION"))
 X <- as.matrix(df[S3]); storage.mode(X) <- "double"
 
-# ---- prognosis models: fit on (X, y), predict P(y = 1) for Xnew -------------
+# prognosis models: fit on (X, y), predict P(y = 1) for Xnew 
 models <- list(
   "Logit" = function(X, y, Xnew) {
     b <- glm.fit(cbind(1, X), y, family = binomial())$coefficients
@@ -68,7 +68,6 @@ score_crossfit <- function(fit, folds) {
   }
   s
 }
-
 auc <- function(score, y) {         # Mann-Whitney AUC
   r <- rank(score); n1 <- sum(y == 1); n0 <- sum(y == 0)
   (sum(r[y == 1]) - n1 * (n1 + 1) / 2) / (n1 * n0)
@@ -143,7 +142,7 @@ dir.create("output/tables", recursive = TRUE, showWarnings = FALSE)
 write.csv(fifths, "output/tables/prognosis.csv", row.names = FALSE)
 write.csv(tests, "output/tables/prognosis_tests.csv", row.names = FALSE)
 
-# ---- markdown summary --------------------------------------------------------
+# markdown summary 
 md <- c("Effect of aspirin on death or dependence by fifth of predicted untreated risk (1 = best prognosis).",
         "Percentage points; risk ratio = aspirin risk / control risk. Cross-fit: median over random 5-fold splits.", "")
 for (m in names(models)) for (sc in c("Cross-fit", "Naive")) {

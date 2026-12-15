@@ -1,8 +1,7 @@
 # Step 4: IPW and double/debiased machine learning (DML) across control sets
 # and machine learners.
 # Run from the repository root:
-#   Rscript code/04_ipw_dml.R            # full run, about 25 minutes
-#   QUICK=1 Rscript code/04_ipw_dml.R    # smoke test: 1 split, small forests, Set 1 only
+#   Rscript code/04_ipw_dml.R            # about 25 minutes
 # Requires: DoubleML, mlr3, mlr3learners, data.table, glmnet, ranger, xgboost
 #
 # Part A  IPW with a logit propensity score (Hajek, normalized weights).
@@ -14,17 +13,16 @@
 #
 # Writes output/tables/ipw_dml.{csv,md}, output/tables/dml_learner_fit.csv,
 # output/aipw_scores.rds (each patient's AIPW score, used by
-# code/05_subgroups.R), output/tables/propensity_scores.csv and three figures
-# in output/figures/.
+# code/05_subgroups.R) and output/tables/propensity_scores.csv. The charts are
+# drawn from these tables by presentation/make_pptx_charts.py.
 suppressPackageStartupMessages({
   library(DoubleML); library(mlr3); library(mlr3learners); library(data.table)
 })
 lgr::get_logger("mlr3")$set_threshold("warn")
 
-QUICK  <- nzchar(Sys.getenv("QUICK"))
-N_REP  <- if (QUICK) 1 else 5      # random sample splits
+N_REP  <- 5                        # random sample splits
 K      <- 5                        # cross-fitting folds
-TREES  <- if (QUICK) 100 else 500
+TREES  <- 500
 TRIM   <- 0.01                     # propensity trimming (never binds: estimates are near 0.5)
 
 df <- read.csv("data/processed/ist_clean2.csv", stringsAsFactors = FALSE)
@@ -42,7 +40,6 @@ S1 <- c("AGE", "male", "RSBP", "RATRIAL", grp("RCONSC"), grp("STYPE"))
 S2 <- c(S1, "RDELAY", "RSLEEP", "RASP3", grp("CT_status"))
 S3 <- c(S2, grep("^RDEF[0-9]_[YC]$", names(df), value = TRUE), grp("REGION"))
 sets <- list("Set 1" = S1, "Set 2" = S2, "Set 3" = S3)
-if (QUICK) sets <- sets["Set 1"]
 
 # ---- Part A: IPW --------------------------------------------------------------
 # Normalized (Hajek) IPW with a logit propensity score fit on the full sample.
@@ -128,7 +125,6 @@ fit <- aggregate(cbind(brier, r2, prop_min, prop_max) ~ outcome + set + learner,
 fit <- fit[order(fit$outcome, fit$set, fit$brier), ]
 
 dir.create("output/tables", recursive = TRUE, showWarnings = FALSE)
-dir.create("output/figures", recursive = TRUE, showWarnings = FALSE)
 write.csv(res, "output/tables/ipw_dml.csv", row.names = FALSE)
 write.csv(fit, "output/tables/dml_learner_fit.csv", row.names = FALSE)
 saveRDS(list(scores = scores, fit = fit, n_rep = N_REP, folds = K), "output/aipw_scores.rds")
@@ -160,59 +156,3 @@ for (i in which(fit$outcome == "Death or dependence")) {
 }
 writeLines(md, "output/tables/ipw_dml.md")
 writeLines(md)
-
-# ---- figure 1: DML estimates for the primary outcome -------------------------
-o <- "Death or dependence"
-f <- res[res$outcome == o & res$method == "DML-AIPW", ]
-f <- f[order(match(f$set, names(sets)), match(f$learner, names(learners))), ]
-dim_row <- res[res$outcome == o & res$method == "Diff. in means", ]
-ypos <- rev(seq_len(nrow(f)) + rep(seq_along(sets) - 1, each = length(learners)))
-png("output/figures/dml_estimates.png", width = 1800, height = 1300, res = 220)
-par(mar = c(4.5, 10, 2.5, 1))
-xl <- range(100 * c(f$ci_lo, f$ci_hi, dim_row$ci_lo, dim_row$ci_hi, 0))
-plot(100 * f$est, ypos, type = "n", xlim = xl, yaxt = "n", ylab = "",
-     xlab = "Effect of aspirin on death or dependence (percentage points)",
-     main = "DML (AIPW) estimates by control set and learner")
-rect(100 * dim_row$ci_lo, -10, 100 * dim_row$ci_hi, 100, col = adjustcolor("grey", 0.25), border = NA)
-abline(v = 100 * dim_row$est, col = "grey40")
-abline(v = 0, lty = 2, col = "grey50")
-segments(100 * f$ci_lo, ypos, 100 * f$ci_hi, ypos)
-points(100 * f$est, ypos, pch = 19)
-axis(2, at = ypos, labels = paste(f$set, f$learner, sep = " · "), las = 1, cex.axis = 0.7)
-legend("topright", c("DML ± 95% CI", "Diff. in means ± 95% CI"), pch = c(19, 15),
-       col = c("black", "grey70"), cex = 0.7, bg = "white")
-invisible(dev.off())
-
-# ---- figure 2: overlap check, cross-fitted propensity scores by arm ----------
-# Lab 5 / Note 4: compare the distribution of estimated propensity scores in the
-# two arms. The assignment mechanism is not documented in our data, so the
-# score is estimated; scores near 0.5 everywhere indicate near-random assignment.
-png("output/figures/propensity_overlap.png", width = 2000, height = 1400, res = 220)
-par(mfrow = c(2, 2), mar = c(4, 4, 2.5, 1))
-brk <- seq(0, 1, by = 0.02)
-for (lname in names(learners)) {
-  m <- props[[s_last]][[lname]]
-  h1 <- hist(m[D == 1], breaks = brk, plot = FALSE); h0 <- hist(m[D == 0], breaks = brk, plot = FALSE)
-  plot(h0, freq = FALSE, col = adjustcolor("#1f77b4", 0.5), border = NA,
-       ylim = c(0, max(h0$density, h1$density)), xlim = c(0, 1),
-       main = paste0(lname, " (", s_last, ")"), xlab = "Estimated P(aspirin | X)", ylab = "Density")
-  plot(h1, freq = FALSE, col = adjustcolor("#ff7f0e", 0.5), border = NA, add = TRUE)
-  abline(v = 0.5, lty = 2)
-}
-legend("topright", c("Control", "Aspirin"), fill = adjustcolor(c("#1f77b4", "#ff7f0e"), 0.5),
-       border = NA, cex = 0.8, bg = "white")
-invisible(dev.off())
-
-# ---- figure 3: distribution of the AIPW score --------------------------------
-# Each patient's score is a noisy estimate of their own treatment effect; its
-# mean is the ATE. No extreme values means no patient dominates the estimate.
-psi <- rowMeans(scores[[o]][[s_last]][["Lasso"]])
-png("output/figures/aipw_scores.png", width = 1800, height = 1100, res = 220)
-par(mar = c(4.5, 4, 2.5, 1))
-hist(100 * psi, breaks = 80, col = "grey70", border = NA, freq = FALSE,
-     main = paste0("AIPW scores, death or dependence (lasso, ", s_last, ")"),
-     xlab = "Patient-level AIPW score (percentage points)", ylab = "Density")
-abline(v = 100 * mean(psi), col = "#d62728", lwd = 2)
-legend("topright", sprintf("Mean = %.2f pp", 100 * mean(psi)), col = "#d62728", lwd = 2,
-       cex = 0.8, bg = "white")
-invisible(dev.off())

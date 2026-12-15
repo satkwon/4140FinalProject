@@ -1,8 +1,8 @@
 # Step 3: covariate balance between aspirin and control arms.
 # Run from the repository root:
 #   Rscript code/03_balance.R
-# Writes output/tables/balance.csv (all covariate columns) and prints the
-# headline rows used on the identification slide.
+# Writes output/tables/balance.csv (all covariate columns) and
+# output/tables/balance_joint.csv (joint balance test).
 
 df <- read.csv("data/processed/ist_clean2.csv", stringsAsFactors = FALSE)
 
@@ -32,15 +32,7 @@ write.csv(bal, "output/tables/balance.csv", row.names = FALSE)
 
 cat("covariate columns:", nrow(bal), "\n")
 cat("max |SMD|:", round(max(abs(bal$smd)), 3), "(", bal$covariate[which.max(abs(bal$smd))], ")\n")
-cat("columns with |SMD| > 0.1:", sum(abs(bal$smd) > 0.1), "\n\n")
-
-headline <- c(AGE = "Age (years)", male = "Male", RSBP = "Systolic BP (mmHg)",
-              RDELAY = "Hours from onset", RATRIAL = "Atrial fibrillation",
-              RCONSC_F = "Fully alert", CT_status_noCT = "No CT before randomization",
-              RASP3 = "Aspirin in prior 3 days")
-h <- bal[match(names(headline), bal$covariate), ]
-h$label <- headline
-print(h[c("label", "mean_aspirin", "mean_control", "smd")], row.names = FALSE, digits = 3)
+cat("columns with |SMD| > 0.1:", sum(abs(bal$smd) > 0.1), "\n")
 
 # Joint balance test: can the covariates predict assignment at all? Likelihood-
 # ratio test of a logit of D on all Set 3 regressors (one baseline level dropped
